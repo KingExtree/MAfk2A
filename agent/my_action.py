@@ -17,6 +17,7 @@ from maa.context import Context
 
 import campaign_state
 import coords
+import window_activate
 
 
 # =============================================
@@ -231,6 +232,17 @@ class CampaignInit(CustomAction):
                 print("[CampaignInit] 已设置截图长边缩放为 1280")
         except Exception as exc:  # noqa: BLE001 - 老版本 maafw 没有这些接口
             print(f"[CampaignInit] 设置截图缩放失败: {exc}")
+
+        # AnchoredTouch 不激活目标窗口，而 Unity 失焦后会停用非后台设备，
+        # 表现为「注入成功但游戏不处理」。用保活线程周期性补发 WM_ACTIVATE
+        # （上游 issue MaaXYZ/MaaFramework#1642 的绕法）。这里已经从控制器拿到
+        # hwnd，可以精确锁定目标窗口，免得同机有第二个 Unity 窗口时认错。
+        try:
+            started = window_activate.ensure_started(context.tasker.controller)
+            if started:
+                print("[CampaignInit] 已启动后台激活保活线程")
+        except Exception as exc:  # noqa: BLE001 - 保活失败不该中断任务
+            print(f"[CampaignInit] 启动激活保活失败: {exc}")
 
         _update_try_formation(context, 1, _campaign_state["mode"])
 
