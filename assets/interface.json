@@ -9,15 +9,30 @@
     "version": "1.0.11",
     "controller": [
         {
-            "name": "桌面端",
+            "name": "桌面端-后台",
+            "label": "桌面端（后台运行，仍会短暂激活窗口）",
             "type": "Win32",
             "win32": {
-                "class_regex": ".*",
+                "class_regex": "UnityWndClass",
                 "window_regex": "剑与远征：启程",
-                "screencap": "PrintWindow",
-                "mouse": "SendMessageWithWindowPos",
-                "keyboard": "PostMessageWithWindowPos"
-            }
+                "screencap": "Background",
+                "mouse": "AnchoredTouch",
+                "keyboard": "PostMessage"
+            },
+            "permission_required": true
+        },
+        {
+            "name": "桌面端-前台",
+            "label": "桌面端（前台，最兼容，会独占鼠标）",
+            "type": "Win32",
+            "win32": {
+                "class_regex": "UnityWndClass",
+                "window_regex": "剑与远征：启程",
+                "screencap": "ScreenDC",
+                "mouse": "Seize",
+                "keyboard": "Seize"
+            },
+            "permission_required": true
         }
     ],
     "resource": [

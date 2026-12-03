@@ -4,7 +4,7 @@
 检查项：
 1. 每个 pipeline JSON 能解析，节点名不以 $ 开头；
 2. next / on_error 里引用的节点都存在；
-3. 分辨率节点成对：有 _550 就必须有 _1080 和不带后缀的基础节点；
+3. 分辨率节点家族：带 _1080 后缀的节点必须有对应的基础节点；
 4. target / roi 落在该分辨率的画布内；
 5. 识别用到的模板图都存在；
 6. agent 依赖的固定节点存在。
@@ -23,13 +23,13 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
 # 后缀 -> 该分辨率下的画布尺寸
+# 550×978 的截图会归一化到 720×1280，共用 "" 这一套，所以没有 _550 项。
 CANVAS = {
     "": (720, 1280),
-    "_550": (550, 978),
     "_1080": (1920, 1080),
 }
 
-RESOLUTION_SUFFIXES = ("_550", "_1080")
+RESOLUTION_SUFFIXES = ("_1080",)
 
 # my_action.py 里直接写死名字、必须存在的节点
 REQUIRED_NODES = ("AutoCampaign", "CampaignStop", "CampaignRecover")
@@ -122,8 +122,8 @@ def check_references(nodes, errors):
 def check_parity(nodes, errors):
     """只要求"带后缀的节点有对应的基础版"。
 
-    550×978 现在归一化到 720×1280 的识别空间（同一套模板、同一套坐标），
-    所以不再要求 `_550` 与 `_1080` 成对；历史遗留的 `_550` 节点只是还没删。
+    550×978 归一化到 720×1280 的识别空间（同一套模板、同一套坐标），
+    `_550` 那套节点已全部删除，所以这里只认 `_1080`。
     """
     for name in nodes:
         suffix = node_suffix(name)

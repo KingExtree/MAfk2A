@@ -455,16 +455,16 @@
             "type": "TemplateMatch",
             "param": {
                 "roi": [
-                    614,
-                    71,
-                    678,
-                    209
+                    520,
+                    20,
+                    1400,
+                    320
                 ],
                 "template": [
                     "defeat_indicator_1080p.png"
                 ],
                 "threshold": [
-                    0.6
+                    0.75
                 ]
             }
         },
@@ -844,7 +844,7 @@
                 "y": 1237
             }
         },
-        "pre_delay": 0,
+        "pre_delay": 1200,
         "rate_limit": 200,
         "recognition": {
             "type": "TemplateMatch",
@@ -1033,16 +1033,16 @@
             "type": "TemplateMatch",
             "param": {
                 "roi": [
-                    450,
-                    48,
-                    1009,
-                    314
+                    500,
+                    20,
+                    1400,
+                    320
                 ],
                 "template": [
                     "victory_indicator_1080p.png"
                 ],
                 "threshold": [
-                    0.6
+                    0.75
                 ]
             }
         },

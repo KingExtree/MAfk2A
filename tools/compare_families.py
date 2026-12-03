@@ -1,4 +1,4 @@
-"""逐字段比对 720 家族与 _1080 / _550 家族，找出"结构没对齐"的地方。"""
+"""逐字段比对 720 家族与 _1080 家族，找出"结构没对齐"的地方。"""
 
 import json
 import sys
@@ -8,7 +8,7 @@ sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 d = json.loads(Path("assets/resource/pipeline/campaign.json").read_text(encoding="utf-8"))
 names = set(d)
 
-SUFFIXES = ("_1080", "_550")
+SUFFIXES = ("_1080",)
 FIELDS = ("timeout", "pre_delay", "post_delay", "rate_limit", "repeat")
 
 
