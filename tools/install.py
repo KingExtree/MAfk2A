@@ -14,6 +14,7 @@ except ModuleNotFoundError as e:
     ) from e
 
 from configure import configure_ocr_model
+from instance_config import write_instance_config
 
 
 working_dir = Path(__file__).parent.parent.resolve()
@@ -141,6 +142,29 @@ def install_resource():
         jsonc.dump(interface, f, ensure_ascii=False, indent=4)
 
 
+def install_instance_config():
+    """预置实例配置，否则 MFA 会用枚举默认的 SendMessage，AnchoredTouch 不生效。
+
+    详见 tools/instance_config.py 的说明。
+    """
+    config_file = install_path / "config" / "instances" / "default.json"
+
+    with open(install_path / "interface.json", "r", encoding="utf-8") as f:
+        interface = jsonc.load(f)
+
+    written = write_instance_config(config_file, interface)
+    if written is None:
+        print("No Win32 controller in interface.json, skip instance config.")
+        return
+
+    print(
+        f"Wrote instance config: {config_file} "
+        f"(controller={written.get('CurrentControllerName')}, "
+        f"mouse={written.get('Win32ControlMouseType')}, "
+        f"keyboard={written.get('Win32ControlKeyboardType')})"
+    )
+
+
 def install_chores():
     shutil.copy2(
         working_dir / "README.md",
@@ -190,6 +214,7 @@ def strip_mpe_metadata():
 if __name__ == "__main__":
     install_deps()
     install_resource()
+    install_instance_config()
     strip_mpe_metadata()
     install_chores()
     install_agent()
