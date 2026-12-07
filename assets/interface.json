@@ -20,19 +20,6 @@
                 "keyboard": "PostMessage"
             },
             "permission_required": true
-        },
-        {
-            "name": "桌面端-前台",
-            "label": "桌面端（前台，最兼容，会独占鼠标）",
-            "type": "Win32",
-            "win32": {
-                "class_regex": "UnityWndClass",
-                "window_regex": "剑与远征：启程",
-                "screencap": "ScreenDC",
-                "mouse": "Seize",
-                "keyboard": "Seize"
-            },
-            "permission_required": true
         }
     ],
     "resource": [

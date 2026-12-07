@@ -803,3 +803,39 @@ python -m unittest discover -s tests
 - 启动后看 `config/instances/default.json`，`Win32ControlMouseType` 应为 `1024`；
 - 或看框架日志里的 `鼠标输入：AnchoredTouch`；
 - 若要确认随包 MFA 是否已经支持（将来升级后）：`grep -c AnchoredTouch <MFA目录>/libs/MaaFramework.Binding.dll`。
+
+## 十七、2026-12-07 alpha.10 事故：MaaFramework 被 latest 拉到 6.0.0
+
+**现象**：更新到 `v2.0.0-alpha.10` 后点启动，控制器初始化失败：
+
+```
+初始化控制器失败：message=连接窗口时发生错误！, reason=Value cannot be zero.（Parameter 'info.Handle')
+```
+
+同一份日志里 agent 侧还有：
+
+```
+Protocol version mismatch client: [req.version=v6.0.0] [req.protocol=9] server: ["v5.16.1"=v5.16.1] [kProtocolVersion=8]
+```
+
+**原因链**：`install.yml` 里 `MAAFW_VERSION: ""` 表示下载 latest，而 MaaFramework 在 12-06 发了 **6.0.0**（protocol 升到 9、Win32 控制器接口变化）。可是：
+
+- MFAAvalonia 2.16.6 内置的 `MaaFramework.Binding` 是 **5.10.0**（只认 5.x 的 Win32 接口）；
+- `agent/requirements.txt` 与 `MAAFW_PY_REQ` 把 maafw 锁在 **5.16.1**（protocol 8）。
+
+于是 agent 永远起不来，控制器也因为 binding 与原生层不匹配而拿不到窗口句柄。
+
+**修法**：把 `MAAFW_VERSION` 钉到 `v5.16.1`，与 binding 5.10、maafw 5.16.1 同代，重发 alpha.11。上游再发 6.x 也不能直接升——除非同时升级 MFA（或自己换 binding）与 agent 侧 maafw。
+
+**同时发现的时序问题（与 FW 版本无关）**：MFA 启动后马上点「启动」时，`刷新设备` 还没跑完：
+
+```
+15:30:38.786 >>> 任务 刷新设备开始（异步）。
+15:30:39.235 窗口名称：            ← 空
+15:30:39.235 窗口句柄：0
+15:30:39.410 当前连接目标变更：device=剑与远征：启程（0x2098A)
+```
+
+即「窗口枚举完成 → 选中设备 → 写入句柄」比点启动晚约 0.4 s，这时控制器配置里的句柄还是 0。用户侧等候窗口列表出现再点启动即可，从资源包这一侧无法规避。
+
+本版同时删除了「桌面端-前台」控制器（已确认不再使用），`interface.json` 只保留「桌面端-后台」。
