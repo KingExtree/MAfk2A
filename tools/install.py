@@ -187,9 +187,65 @@ def strip_mpe_metadata():
         print(f"  Stripped MPE metadata: {json_file.name}")
 
 
+# MFA 侧的 Win32 控制器常量（MaaControllerTypes.Win32 / MaaWin32InputMethod）。
+# AnchoredTouch 是 MaaFramework 5.16 才加的枚举值，随包的 MaaFramework.Binding 5.10.0
+# 不认识这个名字，只能写整数。
+MAA_CONTROLLER_WIN32 = 1
+MAA_WIN32_INPUT_ANCHORED_TOUCH = 1024
+MAA_WIN32_INPUT_POST_MESSAGE = 4
+
+
+def install_default_instance():
+    """预置 MFA 实例配置，让解压后的第一次启动就用上锚定触控（AnchoredTouch）。
+
+    MFA 里 interface.json 的 ``win32.mouse`` 只是缺省值，真正生效的是
+    ``config/instances/default.json``：启动时 ``HandleInputSettings`` 会把 interface
+    的值写进实例，但随包的 MaaFramework.Binding 5.10.0 的 ``Win32InputMethod``
+    还没有 AnchoredTouch，``Enum.TryParse`` 失败后会被静默跳过，用户于是继续沿用
+    旧控制方式。这里直接预置整数 1024（``Enum.ToObject`` 不校验成员，能原样传到
+    原生层），与 ``tools/set_win32_input.py`` 写的是同一个值。
+
+    注意：只有「下载完整发布包」的用户会拿到这份文件；从 MFA 内部更新（只替换
+    resource/）不会覆盖 config/，那类用户仍需运行一次 set_win32_input.py。
+    """
+    if os_name == "android":
+        return
+
+    with open(working_dir / "assets" / "interface.json", "r", encoding="utf-8") as f:
+        interface = jsonc.load(f)
+
+    controller = next(
+        (item for item in interface.get("controller", []) if item.get("type") == "Win32"),
+        {},
+    )
+    win32 = controller.get("win32", {})
+    instance = {
+        "CurrentController": MAA_CONTROLLER_WIN32,
+        "CurrentControllerName": controller.get("name", "桌面端-后台"),
+        "DesktopWindowClassName": win32.get("class_regex", "UnityWndClass"),
+        "DesktopWindowName": win32.get("window_regex", "剑与远征：启程"),
+        "Win32ControlMouseType": MAA_WIN32_INPUT_ANCHORED_TOUCH,
+        "Win32ControlKeyboardType": MAA_WIN32_INPUT_POST_MESSAGE,
+        "Win32ControlScreenCapType": "PrintWindow",
+        "InstanceName": "配置 1",
+    }
+
+    target = install_path / "config" / "instances" / "default.json"
+    if target.exists():
+        print(f"  Keep existing instance config: {target}")
+        return
+
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with open(target, "w", encoding="utf-8") as f:
+        json.dump(instance, f, ensure_ascii=False, indent=4)
+        f.write("\n")
+    print(f"  Preset instance config (AnchoredTouch=1024): {target}")
+
+
 if __name__ == "__main__":
     install_deps()
     install_resource()
+    install_default_instance()
     strip_mpe_metadata()
     install_chores()
     install_agent()

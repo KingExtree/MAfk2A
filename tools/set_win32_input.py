@@ -10,6 +10,9 @@
 不认识 AnchoredTouch）；MFAAvalonia 的 `UniversalEnumConverter` 对 JSON **整数**
 直接 `Enum.ToObject`，不做成员校验，所以这里一律写整数。
 
+发布包已经由 `tools/install.py` 的 `install_default_instance()` 预置同名文件，下载完整包
+的用户不需要再跑本脚本；它留给「从 MFA 内部更新」（只替换 resource/）或早期安装的老用户。
+
 用法：
     python tools/set_win32_input.py <整合包目录>                    # AnchoredTouch + PostMessage
     python tools/set_win32_input.py <整合包目录> --mouse Seize --keyboard Seize

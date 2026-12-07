@@ -38,6 +38,12 @@ jobs:
       - name: Check pipeline consistency
         run: python tools/check_pipeline.py
 
+      - name: Check 720/1080 parity
+        run: python tools/compare_families.py
+
+      - name: Audit retry chains
+        run: python tools/audit_retries.py
+
       - name: Run agent unit tests
         run: python -m unittest discover -s tests -v
 

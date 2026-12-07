@@ -6,6 +6,10 @@ env:
   # - 设置 VERSION 为具体版本号时（如 v1.2.3），下载指定版本
   MAAFW_VERSION: ""
   MFAA_VERSION: ""
+  # agent 侧 Python 包必须与 agent/requirements.txt 的区间一致：
+  # maafw 的 protocol 版本要和 MFAAvalonia 内置的 MaaFramework 对齐，
+  # 直接下 latest 会在上游发版后悄悄换成不兼容的组合。
+  MAAFW_PY_REQ: "maafw>=5.16.1,<5.17"
 
 on:
   push:
@@ -171,19 +175,19 @@ jobs:
           WHEEL_DIR="/tmp/maafw-wheels"
           mkdir -p "$WHEEL_DIR"
 
-          echo "Downloading maafw wheels for platform: $PIP_PLATFORM (Python $PY_MAJOR_MINOR)"
+          echo "Downloading ${MAAFW_PY_REQ} wheels for platform: $PIP_PLATFORM (Python $PY_MAJOR_MINOR)"
           python -m pip download \
             --platform "$PIP_PLATFORM" \
             --python-version "$PY_MAJOR_MINOR" \
             --only-binary :all: \
             --dest "$WHEEL_DIR" \
-            maafw 2>&1 || {
+            "$MAAFW_PY_REQ" 2>&1 || {
               echo "Retrying without --only-binary..."
               python -m pip download \
                 --platform "$PIP_PLATFORM" \
                 --python-version "$PY_MAJOR_MINOR" \
                 --dest "$WHEEL_DIR" \
-                maafw
+                "$MAAFW_PY_REQ"
             }
 
           echo "Downloaded wheels:"

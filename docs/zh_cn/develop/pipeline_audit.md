@@ -5,6 +5,10 @@
 > 规范来源：`~/.dsh/skills/pipeline-guide/SKILL.md` + `field_reference.md`。
 >
 > **2026-11-24 更新**：第五节第 1、3 项已修复（见文末「修复记录」）。本文全部数据为**修复前基线**，用于对照。
+>
+> **2026-12-06 复核**：本文是**历史审计记录**，文中的节点数、`_550` 家族、缩放方案等都是当时的快照，不要当作现状。
+> 当前 `campaign.json` 为 60 个节点，入口已改为「玩法目录 → 挂机关卡」，见文末「十二、2026-12-06 流程改版」；点歪兜底见「十三、2026-12-07」。
+> `_550` 家族与 `tools/scale_*.py` 已删除；720/1080 结构对齐见文末「十一、当前结构快照」。
 
 ## 一、结论速览
 
@@ -485,16 +489,22 @@ context.tasker.controller.set_screenshot_target_long_side(1280)
 - **点击没生效**（按钮还在）→ 重试节点能重新识别到按钮 → 再点一次；
 - **点击生效了**（按钮消失、页面已切走）→ 重试识别不到 → 落到 `CampaignRecover`。
 
+> 更正（2026-12-07）：上一条只在「重试节点被命中执行过」时成立。重试节点如果**认不到**（按钮已随点击消失），框架会直接判 `error handling loop detected` 并让任务失败，不会再落到 `CampaignRecover`。现状与修法见「十四」。
+
 **链尾绝不能指回祖先节点**（例如 `VictoryChallenge_1080Retry2 → OpenRecommended_1080`），否则框架判 `error handling loop detected`，整个任务瞬间失败。
 
-### 10.5 超时统一为 12 s
+### 10.5 超时：点击链路 5 s（2026-12-07 起）
 
-除两类例外，所有"点完等下一屏"的节点（主节点与重试节点，720 与 1080 共 44 个）`timeout` 统一 **12000 ms**：
+2026-12-06 曾把"点完等下一屏"的节点统一成 12000 ms；实测转场不超过 5 s 后，2026-12-07 把当时显式写 12000 的 24 个节点（三组重试链、`CampaignStagePage`、`CampaignStageFallback`）统一降到 **5000 ms**，并给 720 侧的 `RecommendedPanel` / `StartBattle` 补上显式 5000——此前这两个 720 节点靠默认 20000，和 `_1080` 的 12000 并不一致。
 
-| 节点 | 值 | 为什么不能跟着统一 |
+| 节点 | 值 | 为什么不能跟着 5 s |
 |---|---|---|
-| `WaitBattleEnd` ×3 | 300000 | 要覆盖最长战斗，12 s 会在战斗中途判失败 |
+| `WaitBattleEnd` ×3 | 300000 | 要覆盖最长战斗 |
 | `VictoryIndicator` / `DefeatIndicator` ×6 | 1000 | 是"胜负命中后跳往 HandleVictory/Defeat"的一跳，不是在等界面 |
+| `CampaignStageProbe` ×2 | 3000 | 启动探测，不属于点击链路 |
+| `CampaignOpenPlayMenu` / `CampaignOpenAfkStage` / `CampaignEnterStage*` / `CampaignVictoryContinue` / `HandleDefeat` ×2 | 默认 20000 | 这些节点失败会直接 `CampaignStop` 或 `CampaignRecover`，多等的代价比误判失败小；要降需单独评估 |
+
+于是点空时一次补点最多等 5 s，三次全空（首点 + Retry1 + Retry2）最长约 15 s 加各节点 `post_delay`。
 
 ### 10.6 部署侧还有一个坑：目录联接会被"材料化"
 
@@ -516,3 +526,280 @@ powershell -NoProfile -Command "Get-Item image,assets\image,assets\agent | Selec
 
 `LinkType` 不是 `Junction` 就是被还原了。修复：`python tools/fix_image_links.py` 重建两个 image 联接；`assets/agent` 需要手动 `New-Item -ItemType Junction -Target <绝对路径>`（用 `..\agent` 会被解析成上一级目录而失败）。
 
+## 十一、当前结构快照（2026-12-06 复核）
+
+- **节点**：56 = 720 家族 28 + `_1080` 对齐族 28（入口与结算已改为固定坐标，见「十二」）；`$__mpe_config_campaign` 不计入。
+- **`_550` 家族已删除**：550×978 靠「长边归一化到 1280」共用 720 节点与模板，配套的 `tools/scale_images.py` / `tools/scale_pipelines.py` 已退役。
+- **720/1080 对齐检查**：`python tools/compare_families.py` 现在只把**结构差异**（动作/识别类型、`next`/`on_error` 接线、节点缺失）判为失败（退出码 1），时序差异输出 `NOTE`，`--strict` 才一并失败。已接入 `.github/workflows/check.yml`，改 pipeline 时 CI 会拦住结构漂移。
+- **本次对齐的尾部节点**（`on_error` 由 `CampaignRecover` 改为各自的 `next[0]`，与 720 行为一致；否则 1080 下重试第 2 次失败会直接跳恢复出口；这批节点随后在「十二」的入口/结算改版中整组删除）：
+  `OpenRecommended_1080Retry2`、`VictoryChallenge_1080Retry2`、`BattleRetry_1080Retry2`、`UseFormation_1080Retry2`、`CampaignTownEntry_1080Retry2`、`CampaignPhantomEntry_1080Retry2`、`CampaignNormalEntry_1080Retry2`。
+- **未引用素材**：
+  - `Recommended_720p.png` / `Recommended_1080p.png`：旧版「通关阵容」模板，保留作比对基线（旧图仍能打到 0.9681，见正文模板比对一节）；
+  - `recommended_next_720p.png` / `recommended_next_1080p.png`：弹窗翻页箭头素材，`TryFormation` 目前走坐标盲点，改成「先识别再点」时可直接用；
+  - `Recommended_550p.png`、`victory_indicator_550p.png`、`defeat_indicator_550p.png` 已随 `_550` 家族删除。
+- **已知时序差异**（逐分辨率现场调出，非结构问题，`compare_families.py` 会以 `NOTE` 列出）：`StartBattle_1080.pre_delay=1200`（720 为 0）、`BattleRetry_1080.post_delay=500`（720 为 1500）。若确认某条应与 720 一致，直接改 JSON，对应对齐后 `NOTE` 会消失。
+
+## 十二、2026-12-06 流程改版：入口与结算点改成固定坐标
+
+> 本节是**当前实现**，覆盖前面各节里关于入口按钮、结算页「挑战」按钮的描述。
+
+改版需求（用户提出）：
+
+1. 主界面起手不再识别「关卡」，固定走「玩法目录 → 挂机关卡」；
+2. 赛季挂机关卡页不再识别「幻灵挑战」「挑战」，改为识别右下角「连续代理」确认已进页，再按模式点固定坐标；
+3. 战斗结算页不再识别底部「挑战」按钮，直接点固定坐标；
+4. 「玩法目录」「挂机关卡」改成截图识别，不再用固定坐标点；
+5. 任务必须能从**主界面**和**赛季挂机关卡页**两种现场起手。
+
+新链路（720 为基准，`_1080` 同名 + 后缀）：
+
+| 节点 | 类型 | 720 参数 | 作用 |
+|---|---|---|---|
+| `AutoCampaign` | Custom `CampaignInit` | — | 读 attach、设分辨率、改写 probe/stage 的去向 → `[CampaignStageProbe, CampaignOpenPlayMenu]` |
+| `CampaignStageProbe` | TemplateMatch `continuous_agent_720p.png`，ROI `[560,1140,160,140]`，`timeout` 3000 | — | 起手探测：已经在关卡页就直接进关；3 s 未命中则落到下一个候选 |
+| `CampaignOpenPlayMenu` | TemplateMatch `play_menu_720p.png`，ROI `[200,1140,180,140]` | 点命中框，`target_offset [13,-47,0,0]` | 底栏「玩法目录」，`post_delay` 1200，失败 → `CampaignStop` |
+| `CampaignOpenAfkStage` | TemplateMatch `afk_stage_card_720p.png`，ROI `[30,630,220,100]` | 点命中框，`target_offset [-7,-106,0,0]` | 玩法菜单「挂机关卡」卡片，`post_delay` 1500，失败 → `CampaignStop` |
+| `CampaignStagePage` | TemplateMatch `continuous_agent_720p.png`，ROI `[560,1140,160,140]`，阈值 0.8 | — | 点完卡片后确认进页；`next` 运行时改成模式入口，失败 → `CampaignRecover`，`timeout` 5 s |
+| `CampaignEnterStagePhantom` | Click | (175,1075) | 幻灵模式进关 → `OpenRecommended` |
+| `CampaignEnterStageNormal` | Click | (540,1075) | 普通模式进关 → `OpenRecommended` |
+| `CampaignVictoryContinue` | Click | (483,1209) | 结算页进下一关 → `OpenRecommended`，`pre_delay` 2000 等结算动画 |
+
+- 起手双现场：`AutoCampaign.next = [CampaignStageProbe, CampaignOpenPlayMenu]`。在关卡页时 probe 立刻命中；在主界面时 probe 空转 3 s 后自动落到「玩法目录」分支。
+- 删掉的节点与模板：`CampaignTownEntry*`、`CampaignNormalEntry*`、`CampaignPhantomEntry*`、`VictoryChallenge*` 及其 `_1080` 变体；模板 `town_stage_entry_*`、`normal_challenge_*`、`phantom_challenge_*`、`victory_challenge_*`。
+- 新增模板：`continuous_agent_720p.png`（102×86，裁自 1:1 客户区 (590,1162)–(692,1248)，摩托车图标 + 「连续代理」）；`play_menu_1080p.png`（88×38，裁自 (874,1042)–(962,1080) 的「玩法目录」文字）；`afk_stage_card_1080p.png`（160×40，裁自 (704,554)–(864,594) 的「挂机关卡」文字）；`play_menu_720p.png`（98×58，裁自竖屏 1:1 客户区 (268,1216)–(366,1274)，图标下半 + 「玩法目录」文字）；`afk_stage_card_720p.png`（148×50，裁自竖屏 (58,656)–(206,706) 的「挂机关卡」文字）。
+- 两张 720 模板均为**真机实测**：`play_menu_720p` 在主界面命中 1.0 @ (268,1216)、菜单页 0.89；`afk_stage_card_720p` 在玩法菜单命中 1.0 @ (58,656)、主界面仅 0.06，区分度足够。裁图都避开了会消失的橙色「新」角标，只取图标+文字。
+- `target_offset` 是 `array<int,4>`（`[x,y,w,h]` 偏移量，四个值分别加到识别框上），不是 `[dx,dy]` 二元组；写在**节点顶层会被忽略**，必须放进 `action.param`。
+- agent 侧对应改动：`_entry_node()` 指向 `CampaignEnterStagePhantom`/`CampaignEnterStageNormal`；`_set_stage_entry()` 同时改写 `CampaignStagePage.next` 与 `CampaignStageProbe.next`；`CampaignInit` 起手 `override_next(AutoCampaign, [CampaignStageProbe, CampaignOpenPlayMenu])`；`CampaignResetFormation` → `CampaignVictoryContinue`；`CampaignNextFormation`（换模式/重试）与 `CampaignRecover` 点返回后直接回 `CampaignStagePage`。
+- 结算等待 = `HandleVictory.post_delay` + `CampaignVictoryContinue.pre_delay`。2026-12-07 调整：`post_delay` 1000 → 0、`WaitBattleEnd.rate_limit` 3000 → 500（结算页出现后 ≤0.5 s 内被识别到），`pre_delay` 保持 2000 不动 —— 现在从结算页出现到点下去约 2~2.5 s。若真机结算动画更慢，只改 `pre_delay`。
+- **1080 实测**（1920×1080 客户区，2026-12-06 真机验证）：幻灵挑战 (685,912)、挑战 (1221,912)、结算页挑战 (1195,1023)；`CampaignStagePage_1080` 的 ROI `[1340,950,240,130]`，模板 `continuous_agent_1080p.png`（88×76）。玩法目录/挂机关卡的 1080 命中中心分别为 (918,1061)、(784,574)。
+- 横屏 UI 的像素尺寸约是竖屏的 **0.844 倍**（1080/1280，UI 按屏幕高度缩放），所以 1080 模板都比 720 小一号，不能复用 720 图。
+
+
+## 十三、2026-12-07 「点歪」兜底：把选关页加进 next 候选
+
+现象（用户）：胜利后点结算页「挑战」进下一关、或战败后点「再次挑战」，有小概率点歪，
+画面回到「赛季挂机关卡」选关页；此时 `OpenRecommended` 认不到准备页的「通关阵容」，
+超时后走 `on_error → CampaignRecover`（点返回），从选关页再退一步往往还是错的，
+两三次恢复额度耗尽，任务失败。
+
+用户最初的建议是「`OpenRecommended.on_error` 指向 `CampaignEnterStagePhantom`」。方向对，但钩子不对：
+
+- **`on_error` 在这条路上根本不会触发。** 候选节点识别不中时，框架只会在父节点上反复轮询
+  `next` 列表，**不会执行候选自己的 `on_error`**——第七节 `CampaignTownEntry` 的教训就是这个
+  （`docs` 里已经记过一次：从关卡页起手时 `CampaignTownEntry` 认不中，它的 `on_error` 一次都没跑）。
+  胜利/战败链路里 `OpenRecommended` 是 `CampaignVictoryContinue` / `BattleRetry` 的 `next` 候选，
+  点歪时它从没被选中，`on_error` 是死代码。
+- **直接指 `CampaignEnterStagePhantom` 会串模式**：普通模式也会去点幻灵入口。
+- 即便它生效，也要先干等父节点 `timeout`（`CampaignVictoryContinue` 没写，默认 20 s）才轮到兜底。
+
+### 13.1 改法：把「已经回到选关页」当作一个候选画面
+
+`next` 是每轮按顺序识别的，多一个候选在正常路径上零成本（准备页第一候选就命中），
+点歪时选关页锚点一轮（约 200 ms）就能命中：
+
+| 节点 | `next` 之前 | `next` 现在 |
+|---|---|---|
+| `CampaignVictoryContinue` / `_1080` | `[OpenRecommended(_1080)]` | `[OpenRecommended(_1080), CampaignStageFallback(_1080)]` |
+| `BattleRetry` / `_1080` 及其 `Retry1` / `Retry2` | `[OpenRecommended(_1080)]` | 同上 |
+
+新增两个节点（720/1080 各一，结构对齐）：
+
+| 节点 | 识别 | 动作 | 时序 |
+|---|---|---|---|
+| `CampaignStageFallback` | `TemplateMatch` `continuous_agent_720p.png`，ROI `[560,1140,160,140]`，阈值 0.8 | `DoNothing` | `post_delay` 800、`timeout` 5000 |
+| `CampaignStageFallback_1080` | `TemplateMatch` `continuous_agent_1080p.png`，ROI `[1340,950,240,130]`，阈值 0.8 | `DoNothing` | `post_delay` 800、`timeout` 5000 |
+
+`next` 由 `_set_stage_entry()` 在运行期改成**当前模式**的入口（`CampaignEnterStagePhantom` /
+`CampaignEnterStageNormal`），所以普通模式不会串到幻灵；`on_error` → `CampaignRecover`。
+十二节里「`_set_stage_entry()` 同时改写 `CampaignStagePage.next` 与 `CampaignStageProbe.next`」
+现在要加上第三个 `CampaignStageFallback.next`——漏改就会串模式。
+
+**为什么新开节点、不复用 `CampaignStagePage`**：正常流程里 `CampaignStagePage` 是点完「挂机关卡」后
+立刻确认进页，转场已由 `CampaignOpenAfkStage.post_delay`(1500) 等过；兜底这条路上选关页是刚弹回来的，
+需要单独一个 `post_delay` 等它稳定（800 ms 是起点，真机若更慢只改这一个节点，不影响每次正常进关）。
+
+### 13.2 落点与失败面
+
+兜底命中后链路是 `CampaignStageFallback → 当前模式入口 → OpenRecommended`，即回到正常进关链路，
+阵容索引、模式都不变（胜利时 `CampaignResetFormation` 已把索引重置为 1；战败时索引是刚算出的下一个）。
+
+- 入口那一下也点空 → `CampaignEnterStage*.on_error → CampaignRecover` 才是真失败兜底；
+- 选关页锚点也认不出（比如还停在结算页）→ `VictoryContinue` 的 `next` 全部落空，仍走原来的
+  `on_error → CampaignRecover`，行为不变。
+
+故意**没有**把兜底挂到 `CampaignEnterStagePhantom/Normal.next`：入口是盲点，点空时若把选关页
+再当候选会形成 `入口 → 兜底 → 入口` 的无界循环（没有计数器拦），恢复链反而收敛不了。
+
+### 13.3 验证
+
+- `python tools/check_pipeline.py`：通过（60 节点）；
+- `python tools/compare_families.py`：结构对齐 OK（28 对；`NOTE` 仍是既有的 1080 时序差异）；
+- `python -m unittest discover -s tests -v`：17 个用例全过。
+
+真机验证：跑到结算页时观察日志里是否出现 `CampaignStageFallback` 命中后重新进关；若转场更慢，
+只调 `CampaignStageFallback.post_delay`。
+
+## 十四、2026-12-07 复查：重试链在「按钮消失」时并不会回退到锚点
+
+> 本节更正第九节与 10.4 的结论。当时写的「重试节点认不到按钮 → 落到锚点」只在**重试节点被命中执行过**时成立；真实行为是：重试节点一旦认不到，整个任务立刻失败。
+
+### 14.1 源码依据
+
+MaaFramework v5.16.1 `source/MaaFramework/Task/PipelineTask.cpp`：
+
+- `run_next()` 每轮对整份候选列表做 `recognize_list`；无命中就用 `pretask.reco_timeout` 判超时（日志 `Task timeout [pretask.name=...]`），超时后 `next` 置空并打印 `PipelineTask bad next`；
+- `run()` 里：命中 → `error_handling = false`；节点 `completed` 走 `node.next`，动作失败走 `node.on_error`；
+- 未命中且还没进错误处理 → `error_handling = true; next = node.on_error;`；
+- 未命中且**已经在错误处理里** → `LogError << "error handling loop detected"; next.clear();`，任务失败。
+
+即 `on_error` 是「错误处理阶段的候选列表」，只给**一轮**识别机会；这一轮里没有任何一项能认出来，就直接 `error handling loop detected`，不会继续往后轮询。
+
+### 14.2 历史日志正好证明了这一点
+
+第九节 10:55:25–10:55:28 那段（`VictoryChallengeRetry1 失败 score=0.191394` → `Task timeout [pretask.name=VictoryChallenge]` → `PipelineTask bad next` → `error handling loop detected`）与上面的状态机逐行吻合：`Retry2` 从未被触发过。
+
+### 14.3 六条重试链的实际缺陷
+
+修复前 `python tools/audit_retries.py` 报 14 项 FAIL。每个家族的 `on_error` 只指向下一级重试，于是：
+
+| 步骤 | 实际情况（点击已生效、按钮消失） |
+|---|---|
+| P 的 `next` 轮询至超时 | 下一屏锚点还没出现（转场慢）→ P 判失败 |
+| 进入错误处理，探 `Retry1` | 按钮已随点击消失，认不到 → 不再往后走 |
+| 结果 | `error handling loop detected`，整个任务失败 |
+
+也就是说，「两次重试」只有在**按钮还在**（点击真的没生效）时才能跑完；「点成功但转场慢」这种情况 Retry2 根本吃不到。
+
+### 14.4 修法：把锚点放进每个 `on_error`
+
+对每个家族（720 与 `_1080` 成对）：
+
+| 节点 | `on_error`（修复后） |
+|---|---|
+| `P` | `[P的Retry1, ...P.next]` |
+| `P的Retry1` | `[P的Retry2, ...P.next]` |
+| `P的Retry2` | `[...P.next]` |
+
+修复后的取值：
+
+- `BattleRetry` → `[BattleRetryRetry1, OpenRecommended, CampaignStageFallback]`；`BattleRetryRetry1` → `[BattleRetryRetry2, …]`；`BattleRetryRetry2` → `[OpenRecommended, CampaignStageFallback]`（`_1080` 同构）；
+- `OpenRecommended` → `[OpenRecommendedRetry1, RecommendedPanel]`；`OpenRecommendedRetry2` → `[RecommendedPanel]`（`_1080` 同构）；
+- `UseFormation` → `[UseFormationRetry1, StartBattle]`；`UseFormationRetry2` → `[StartBattle]`（`_1080` 同构）。
+
+### 14.5 现在的行为
+
+| 现场 | 结果 |
+|---|---|
+| 点击成功、下一屏按时出现 | 第一轮轮询就命中锚点，不重试 |
+| 点击成功、转场超过节点 `timeout` | P 超时 → 错误处理里锚点命中 → 继续，不判失败 |
+| 点击没生效、按钮还在 | P 超时 → Retry1 命中补点 → … → Retry2 |
+| 三次都点空 | `Retry2.on_error` 里的锚点也认不出 → 失败，交给任务外层 |
+
+代价：每个家族多给锚点一个 `timeout`（现为 5 s）的等待窗口。`CampaignVictoryContinue` 这类 DirectHit 节点没有超时，仍由 `CampaignStageFallback` 兜底（第十三节）。
+
+### 14.6 审计脚本
+
+```bash
+python tools/audit_retries.py
+```
+
+逐家族检查：重试识别与父节点一致、重试 `next` 与父节点一致、`Retry1 → Retry2` 接线、`Retry2.on_error` 非空、父节点与两级重试的 `on_error` 都包含 `next` 的全部锚点。输出每个家族的 OK/FAIL 以及非重试节点的 `on_error` 目标，退出码 1 表示存在「按钮一消失就判死」的重试链。
+
+## 十五、2026-12-07 720 主界面起步：`挂机关卡` 的 ROI 是按旧窗口截图的坐标量的
+
+现象：720 分辨率从主界面开始任务时，「玩法目录」能识别、也执行了点击，但紧接着的 `CampaignOpenAfkStage` 每秒扫一次、20 s 全是 `all_results_=[]`，随后 `Node.NextList.Failed [list=[CampaignOpenAfkStage]]` → `CampaignStop` → `[CampaignAbort] 全部重试失败`。
+
+### 15.1 实测位置
+
+用户提供了一张 721×1319 的窗口截图（客户区正好 720×1280，客户区原点 (1,36)），直接拿模板做归一化互相关：
+
+| 模板 | 图内位置 | 客户区位置 | 分数 |
+|---|---|---|---|
+| `play_menu_720p.png` | (269,1252) | (268,1216) | — |
+| `afk_stage_card_720p.png` | (59,464) | **[58,428,148,50]** | 0.9902 |
+
+`play_menu` 算出来的 (268,1216) 与日志里的识别框 `[268,1216,98,58]` 完全一致，说明「图内坐标 − (1,36) = 客户区坐标」这个换算是对的。
+
+而节点里写的是 `roi [30,630,220,100]`——比真实位置低了约 200 px，所以永远扫不到。`[13,-47]` 的点击偏移没有问题（点在按钮上沿，是有意为之），别再改。
+
+### 15.2 为什么一直没暴露
+
+那个 ROI 是按 12-06 的 `.tmp_screen/23_play_menu.png` 量的，但那张是 **600×1080 的窗口截图**：客户区不是 9:16，归一化到 720×1280 后 UI 布局和真·720 客户区并不一致（那张图里标题换算到客户区是 y≈660）。12-06 的日志里 720 的 `CampaignOpenPlayMenu` / `CampaignOpenAfkStage` 出现次数是 **0**，只有 `_1080` 命中过，所以这个偏差从没在现场暴露。
+
+教训：模板和 ROI 必须量自**客户区本身就是 720×1280（或 1920×1080）** 的截图；含标题栏/边框、宽高比不同的窗口截图不能用同一个比例换算。
+
+### 15.3 修法
+
+```jsonc
+"CampaignOpenAfkStage": {
+    "recognition": {"type": "TemplateMatch", "param": {"roi": [20, 340, 240, 220], "template": ["afk_stage_card_720p.png"], "threshold": 0.8}},
+    "action": {"type": "Click", "param": {"target_offset": [-7, -106, 0, 0]}},
+    "post_delay": 1500,
+    "next": ["CampaignStagePage"],
+    "on_error": ["CampaignStop"]
+}
+```
+
+- `roi` 改成覆盖整张卡片：标题实测在 `[58,428,148,50]`，新 ROI 的上下左右各留了 80 px 上下的余量；
+- 点击偏移保持 `[-7,-106]`：命中框加上偏移后落在卡片画面（约 `(125,347)`），和 1080 的 `[0,-55]` 是同一思路。
+
+### 15.4 验证
+
+```bash
+python tools/check_pipeline.py
+python tools/compare_families.py
+python tools/audit_retries.py
+python -m unittest discover -s tests
+```
+
+真机：720、人在主界面，任务开始后应在 2~3 s 内打开玩法目录并点进挂机关卡。若还卡，看 `LocalBridge/logs/maafw.log` 里 `CampaignOpenAfkStage` 的 `all_results_`：
+
+- 空 → ROI 或布局又变了，重新截一张客户区 720×1280 的图重量；
+- 有低分候选（0.3~0.6）→ 卡片就在附近，按 `all_results_` 里的 `box` 微调 ROI。
+
+## 十六、控制方式：发布包里预置 AnchoredTouch（2026-12-07）
+
+这一节的结论是「不动 MFA，把整数注入固化进发布包」。
+
+### 16.1 为什么 interface.json 改不动
+
+- MFA 里 `interface.json` 的 `win32.mouse` 只是缺省值，真正影响 `MaaProcessor` 的是 `config/instances/default.json` 里的 `Win32ControlMouseType`；
+- 启动时 `TaskQueueViewModel.HandleControllerSettings → HandleInputSettings` 确实会把 interface 的值写进实例，但它走的是 `Enum.TryParse<Win32InputMethod>`，**认不出 `AnchoredTouch` 就返回 null 并静默跳过**；
+- 随包的 `libs/MaaFramework.Binding.dll` 是 5.10.0.0，`Win32InputMethod` 里还没有 `AnchoredTouch`（MaaFramework 5.16 才加，C# 绑定仓库 `MaaXYZ/MaaFramework.Binding.CSharp` 至今没有跟进）；
+- 整数分支只认 1/2/4/8/16/32/64/128/256，也没有 1024。
+
+所以现状是：用户更新后仍然沿用旧的 `SendMessageWithWindowPos`，不报错也不提示。
+
+### 16.2 固化做法
+
+`tools/install.py::install_default_instance()` 在打包时写一份 `install/config/instances/default.json`：
+
+```json
+{
+    "CurrentController": 1,
+    "CurrentControllerName": "桌面端-后台",
+    "DesktopWindowClassName": "UnityWndClass",
+    "DesktopWindowName": "剑与远征：启程",
+    "Win32ControlMouseType": 1024,
+    "Win32ControlKeyboardType": 4,
+    "Win32ControlScreenCapType": "PrintWindow",
+    "InstanceName": "配置 1"
+}
+```
+
+- 控制器名、窗口类名/标题都从 `assets/interface.json` 现取，改名不会脱节；
+- `1024` 是 `MaaWin32InputMethod.AnchoredTouch`，`4` 是 `PostMessage`；MFA 的 `UniversalEnumConverter` 对整数走 `Enum.ToObject`，不做成员校验，能原样传到原生层；
+- 文件已存在时保留原文件（本地重复打包不会覆盖真实配置）。
+
+### 16.3 覆盖范围（重要）
+
+- **下载完整发布包**、解压覆盖到旧目录的用户：`config/instances/default.json` 会被替换，第一次启动就是 AnchoredTouch；
+- **从 MFA 内部更新**（只替换 `resource/`）的用户：`config/` 不会被碰，仍是旧控制方式，需要手动跑一次 `python tools/set_win32_input.py <整合包目录>`（改完重启 MFA）。
+
+两条路都不需要改 MFA 本身，也不需要升级 MaaFramework.Binding。
+
+### 16.4 验证
+
+- 启动后看 `config/instances/default.json`，`Win32ControlMouseType` 应为 `1024`；
+- 或看框架日志里的 `鼠标输入：AnchoredTouch`；
+- 若要确认随包 MFA 是否已经支持（将来升级后）：`grep -c AnchoredTouch <MFA目录>/libs/MaaFramework.Binding.dll`。

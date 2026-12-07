@@ -157,8 +157,28 @@ _RES_SUFFIX = ""              # ""=720x1280 与 550x978（归一化后共用）,
 
 
 def _entry_node(mode: str) -> str:
-    """当前模式下该进的入口节点（带分辨率后缀）"""
-    return _task("CampaignPhantomEntry") if mode == "phantom" else _task("CampaignNormalEntry")
+    """当前模式下该进的入口节点（带分辨率后缀）
+
+    入口是「赛季挂机关卡」页底部的固定坐标：幻灵模式点左侧「幻灵挑战」，
+    普通模式点右侧「挑战」。两者点完都回到战斗准备页的 OpenRecommended。
+    """
+    return _task("CampaignEnterStagePhantom") if mode == "phantom" else _task("CampaignEnterStageNormal")
+
+
+def _set_stage_entry(context: Context, mode: str):
+    """把「赛季挂机关卡」页识别后的去向，改成当前模式的入口固定点。
+
+    三条路都要改：CampaignStageProbe 是起手探测（可能一上来就在关卡页），
+    CampaignStagePage 是「玩法目录 → 挂机关卡」点完之后跳到的落点，
+    CampaignStageFallback 是结算/战败点击点歪、退回选关页时的兜底落点。
+    漏改任何一条，普通模式都会串到幻灵入口去。
+    """
+    entry = _entry_node(mode)
+    context.override_pipeline({
+        _task("CampaignStagePage"): {"next": [entry]},
+        _task("CampaignStageProbe"): {"next": [entry]},
+        _task("CampaignStageFallback"): {"next": [entry]},
+    })
 
 
 def _goto_help_or_stop(context: Context, node_name: str):
@@ -172,6 +192,52 @@ def _goto_help_or_stop(context: Context, node_name: str):
 
     print("[Campaign] 未开启求助，直接停止")
     context.override_next(node_name, [STOP_NODE])
+
+
+GAME_WINDOW_CLASS = "UnityWndClass"
+GAME_WINDOW_TITLE = "剑与远征"
+
+
+def _activate_game_window() -> bool:
+    """把游戏窗口激活到前台。
+
+    MaaFramework 的 AnchoredTouch 只做合成触控注入，不会激活目标窗口；
+    PC 客户端在非前台时可能不响应点位（表现为“有触摸特效但按钮没反应”）。
+    任务开始时主动 Restore + SetForegroundWindow，失败也不影响主流程。
+    """
+    try:
+        import ctypes
+        from ctypes import wintypes
+
+        user32 = ctypes.windll.user32
+        found = []
+
+        @ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+        def _enum(hwnd, _lparam):
+            cls = ctypes.create_unicode_buffer(64)
+            user32.GetClassNameW(hwnd, cls, 64)
+            if cls.value != GAME_WINDOW_CLASS:
+                return True
+            title = ctypes.create_unicode_buffer(128)
+            user32.GetWindowTextW(hwnd, title, 128)
+            if GAME_WINDOW_TITLE in title.value:
+                found.append(hwnd)
+            return True
+
+        user32.EnumWindows(_enum, 0)
+        if not found:
+            print("[CampaignInit] 未找到游戏窗口，跳过激活")
+            return False
+
+        hwnd = found[0]
+        user32.ShowWindow(hwnd, 9)  # SW_RESTORE
+        user32.SetForegroundWindow(hwnd)
+        user32.BringWindowToTop(hwnd)
+        print(f"[CampaignInit] 已激活游戏窗口 hwnd={hwnd}")
+        return True
+    except Exception as exc:  # noqa: BLE001 - 激活失败不能影响推关
+        print(f"[CampaignInit] 激活游戏窗口失败: {exc}")
+        return False
 
 
 # =============================================
@@ -191,6 +257,10 @@ class CampaignInit(CustomAction):
         _retry_count = 0
         _recover_count = 0
         _RES_SUFFIX = ""
+
+        # 先把游戏窗口激活到前台：AnchoredTouch 只注入触控，不会激活窗口，
+        # 非前台时客户端可能吞掉点击（表现为有特效、无响应）。
+        _activate_game_window()
 
         # 参数存放在 AutoCampaign 节点的 attach 扩展字段中。
         # attach 在多次 pipeline_override 时用 dict merge 累积合并，不会像顶层字段那样被丢弃，
@@ -216,16 +286,15 @@ class CampaignInit(CustomAction):
         coords.set_resolution_by_key(res_key)
         _RES_SUFFIX = coords.suffix_for(res_key)
 
-        # 截图归一化：竖屏分辨率统一缩放到长边 1280，也就是 720×1280。
-        # 这样识别全部在 720 基准上做，点击坐标由框架换算回真实分辨率，
-        # 一套模板/一套坐标就能覆盖 720×1280 与 550×978（550×978 长边 978
-        # → ×1.3088 → 720×1280，比例 0.56237 与 0.5625 只差 0.02%）。
-        # 横屏 1920×1080 不能这样归一（长边归一后是 1280×720，而游戏内容
-        # 是竖屏 letterbox 在中间，模板对不上），仍沿用原来的"原尺寸截图"。
+        # 截图归一化：识别全部在基准画布上做，点击坐标由框架换算回真实分辨率；
+        # 按长边归一，一套模板/一套坐标就能覆盖同比例的不同窗口尺寸：
+        #   竖屏 720 族：长边 1280（550×978 也归一到这里）；
+        #   横屏 1080 族：长边 1920（窗口不是 1920×1080 时会缩放回该画布，
+        #   MaaFramework 会自动把点击坐标映射回真实窗口）。
         try:
             if _RES_SUFFIX == "_1080":
-                context.tasker.controller.set_screenshot_use_raw_size(True)
-                print("[CampaignInit] 已设置截图使用原始尺寸 (raw_size=true)")
+                context.tasker.controller.set_screenshot_target_long_side(1920)
+                print("[CampaignInit] 已设置截图长边缩放为 1920")
             else:
                 context.tasker.controller.set_screenshot_target_long_side(1280)
                 print("[CampaignInit] 已设置截图长边缩放为 1280")
@@ -236,31 +305,18 @@ class CampaignInit(CustomAction):
 
         entry = _entry_node(_campaign_state["mode"])
 
-        # 720 / 550（归一化后共用 720）与 1080 三套都有「先锋关卡」入口模板，
-        # 所以两种起始页面统一用候选列表：主界面 → town 命中 → 点它进关卡页 →
-        # 它自己的 next 走 entry；已经在关卡页 → town 不命中，框架在同一轮里试 entry。
-        # 注意：不能指望 TownEntry 识别失败后走它自己的 on_error——经过 next 进入的节点
-        # 识别失败只会让框架重试整个候选列表，直到父节点超时（实测 20 秒毫无反应）。
-        # entry 本身已经带分辨率后缀（_entry_node 里走过 _task），这里不能再套 _task。
-        # 直接拼后缀，不经过 _task——_task 只加档位/形态之类的修饰，
-        # 拼错名字会让框架报 "invalid node id" 而不是报"模板找不到"。
-        town = "CampaignTownEntry" + _RES_SUFFIX
-        # 名字一旦拼错，框架会把不存在的候选**静默丢掉**，日志里只剩
-        # [list=[{... CampaignPhantomEntry_1080}]]，看起来像"没反应"。
-        # 所以把实际用的名字打到 interface 日志里，出问题时一眼能对上。
-        print(f"[CampaignInit] 候选节点={[town, entry]} 后缀={_RES_SUFFIX!r}")
-        # TownEntry 的重试节点也要指向同一个入口，否则普通模式会串到幻灵去。
-        # Retry2 是重试链的尾巴，失败后要落到「下一屏」而不是 CampaignRecover：
-        # 点成功后「先锋关卡」按钮就没了，重试识别必然失败，此时说明已经进了关卡页。
-        context.override_pipeline({
-            town: {"next": [entry]},
-            f"{town}Retry1": {"next": [entry]},
-            f"{town}Retry2": {
-                "next": [entry],
-                "on_error": [entry],
-            },
-        })
-        context.override_next(argv.node_name, [town, entry])
+        # 起手支持两种现场：
+        #   1) 已经在「赛季挂机关卡」页 —— CampaignStageProbe 靠右下角「连续代理」命中；
+        #   2) 在主界面（大世界/家园）—— Probe 落空后走 CampaignOpenPlayMenu，
+        #      识别底部「玩法目录」按钮点开菜单，再识别「挂机关卡」卡片点进关卡页。
+        # 三个节点都是模板识别，不再依赖固定坐标；进关后的去向由
+        # _set_stage_entry() 按当前模式改写成固定坐标入口（幻灵挑战 / 挑战）。
+        _set_stage_entry(context, _campaign_state["mode"])
+        print(f"[CampaignInit] 入口={entry} 后缀={_RES_SUFFIX!r}")
+        context.override_next(
+            argv.node_name,
+            [_task("CampaignStageProbe"), _task("CampaignOpenPlayMenu")],
+        )
 
         print(
             f"[CampaignInit] 分辨率={res_key}（工作空间 {coords.get_current_resolution()[0]}x{coords.get_current_resolution()[1]}）"
@@ -293,7 +349,7 @@ class CampaignFormationSelect(CustomAction):
 
 @AgentServer.custom_action("CampaignResetFormation")
 class CampaignResetFormation(CustomAction):
-    """胜利：重置阵容 → 等结算走完 → 路由回当前模式入口"""
+    """胜利：重置阵容 → 交给 CampaignVictoryContinue 点结算页固定坐标进下一关"""
 
     def run(self, context, argv):
         global _recover_count
@@ -303,18 +359,14 @@ class CampaignResetFormation(CustomAction):
         mode = _campaign_state["mode"]
         _update_try_formation(context, 1, mode)
 
-        # 不再盲点 NEXT_BUTTON：旧坐标 (494,1210) 在当前版本的结算页上不是「下一关」，
-        # 点下去会把人踢回主页面。720p 下改由 VictoryChallenge 识别结算页右下角的
-        # 「挑战」按钮（模板 victory_challenge_720p.png）后点它，直接进下一关。
+        # 胜利后不再识别结算页「挑战」按钮：HandleVictory 的 post_delay 先等结算动画，
+        # 然后 CampaignVictoryContinue 直接点结算页底部的固定坐标（720 是 483,1209；
+        # 1080 是 1180,1014）进下一关，它的 next 指回 OpenRecommended。
         #
-        # 注意：等结算走完的 6 秒放在 HandleVictory 节点的 post_delay 里，不能在这里 sleep——
+        # 注意：等结算走完的延迟放在节点 post_delay / pre_delay 里，不能在这里 sleep——
         # agent 侧自定义动作有 5 秒响应超时（Transceiver timeout_=5000ms），
         # 超过就会被判 socket is not alive → Node.Action.Failed → Tasker.Task.Failed。
-        # 720 / 550 / 1080 三套现在都有「挑战」模板（victory_challenge_*.png），
-        # 统一走 VictoryChallenge：识别到结算页那颗绿色「挑战」就点它进下一关。
-        # 之前 1080 走的是 _entry_node()——那是**关卡页**的入口模板，结算页上认不出来，
-        # 于是父节点 20 秒超时，表现就是「通关后卡住」。
-        context.override_next(argv.node_name, [_task("VictoryChallenge")])
+        context.override_next(argv.node_name, [_task("CampaignVictoryContinue")])
         return True
 
 
@@ -346,7 +398,8 @@ class CampaignNextFormation(CustomAction):
             _campaign_state["mode"] = step.mode
             _campaign_state["formation_index"] = step.formation
             _update_try_formation(context, step.formation, step.mode)
-            context.override_next(argv.node_name, [_entry_node(step.mode)])
+            _set_stage_entry(context, step.mode)
+            context.override_next(argv.node_name, [_task("CampaignStagePage")])
             print("[CampaignNextFormation] 幻灵全部失败，切换到普通关卡")
             return True
 
@@ -361,7 +414,8 @@ class CampaignNextFormation(CustomAction):
             _campaign_state["mode"] = step.mode
             _campaign_state["formation_index"] = step.formation
             _update_try_formation(context, step.formation, step.mode)
-            context.override_next(argv.node_name, [_entry_node(step.mode)])
+            _set_stage_entry(context, step.mode)
+            context.override_next(argv.node_name, [_task("CampaignStagePage")])
             return True
 
         # 真的没辙了
@@ -399,7 +453,8 @@ class CampaignRecover(CustomAction):
         mode = _campaign_state["mode"]
         _campaign_state["formation_index"] = 1
         _update_try_formation(context, 1, mode)
-        context.override_next(argv.node_name, [_entry_node(mode)])
+        _set_stage_entry(context, mode)
+        context.override_next(argv.node_name, [_task("CampaignStagePage")])
         return True
 
 

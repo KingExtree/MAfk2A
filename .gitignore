@@ -469,3 +469,6 @@ assets/image
 
 # MPE（mpelb）的界面本地状态：含本机绝对路径、adb 地址、上次选的控制方式，不进版本库
 /.nicegui/
+
+# 调试截图目录（运行时产物，不进版本库）
+/.tmp_screen/
