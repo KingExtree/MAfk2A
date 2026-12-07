@@ -930,3 +930,38 @@ StartBattle(识别 battle_button) --click--> StartBattleTap2(DirectHit, pre 2000
 - `TryFormation` / `TryFormation_1080` 同类缺口一并补上。
 
 排查口诀：`Tasker.Task.Failed` 紧跟在 `invalid node id, handle error` 后面 ⇒ 看该节点的 `on_error` 是不是空的（不是"恢复失败"，是"没有恢复"）。
+
+## 二十三、遮挡采样：把「被谁压住了」写进日志
+
+2026-12-07 实战：第三方机器上 `AnchoredTouch` 反复报
+`the target window is still occluded after being raised [screen.x=1884] [screen.y=1158]`。
+框架的 `is_occluded()` 只比较句柄（`WindowFromPoint` → `GetAncestor(GA_ROOT)` → 和目标比），
+**不打印命中的是哪个窗口**，于是只能靠猜。把采样放进 agent 的 `ForegroundGuard`，让它随任务一起跑：
+
+- 游戏非前台时，每 2 s 按客户区比例取 5 个点（正中、左下、中下、右下、编队区上方），
+  `WindowFromPoint` 命中的不是游戏窗口就记一条（类名/标题/pid/exe/`TOPMOST`/`LAYERED`/`TRANSPARENT`/rect）；
+- 同一 hwnd 的遮挡者 30 s 内只播报一次；遮挡出现与消失各打一条汇总，避免刷屏；
+- 判定口径与框架一致：`hit == hwnd`、`GetAncestor(hit, GA_ROOT) == hwnd`、`IsChild(hwnd, hit)` 都算没被挡；
+- 采样线程调 `SetThreadDpiAwarenessContext(PER_MONITOR_AWARE_V2)`，否则 `WindowFromPoint`
+  的坐标会被 DPI 虚拟化缩放，和日志里的 `[screen.x]` 对不上；
+- 开关：`attach.occlusion_sampling=false` 或环境变量 `MAFK2A_OCCLUSION_SAMPLING=0`。
+  只写日志，不改窗口状态——**置顶是另一套设计，不在采样里做**。
+
+日志形如：
+
+```
+[ForegroundGuard] 遮挡采样：开启
+[ForegroundGuard] 检测到游戏窗口被遮挡（5/5 个采样点）：Endfield.exe(UnityWndClass)
+[ForegroundGuard] 遮挡者：点(902,574) 命中 class=UnityWndClass title="Endfield" pid=17320 exe=Endfield.exe 样式=normal rect=(0,0)-(2048,1152)
+[ForegroundGuard] 遮挡已消失
+```
+
+判读：
+
+| 现场 | 结论 |
+|---|---|
+| 遮挡者带 `TOPMOST`、游戏不带 | 别的置顶窗口压住了，`AnchoredTouch` 的临时提升打不过它 |
+| 遮挡者 pid 属于游戏进程 | 游戏自己的顶层弹窗，提升主窗口无效 |
+| rect 覆盖采样点、但游戏客户区原点与日志推算不一致 | 窗口移动/缩放导致坐标换算漂移，不是"遮挡" |
+
+局限：采样间隔 2 s，短于这个窗口的瞬时遮挡会漏；只在游戏非前台时采样；它只取证，不修任何东西。
