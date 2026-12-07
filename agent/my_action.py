@@ -17,6 +17,7 @@ from maa.context import Context
 
 import campaign_state
 import coords
+import foreground_guard
 
 
 # =============================================
@@ -194,50 +195,29 @@ def _goto_help_or_stop(context: Context, node_name: str):
     context.override_next(node_name, [STOP_NODE])
 
 
-GAME_WINDOW_CLASS = "UnityWndClass"
-GAME_WINDOW_TITLE = "剑与远征"
-
-
-def _activate_game_window() -> bool:
-    """把游戏窗口激活到前台。
+def _activate_game_window():
+    """把游戏窗口激活到前台，返回 hwnd（找不到返回 None）。
 
     MaaFramework 的 AnchoredTouch 只做合成触控注入，不会激活目标窗口；
     PC 客户端在非前台时可能不响应点位（表现为“有触摸特效但按钮没反应”）。
-    任务开始时主动 Restore + SetForegroundWindow，失败也不影响主流程。
+    任务开始时主动 Restore + SetForegroundWindow，失败也不影响主流程；
+    运行期的保活交给 foreground_guard 的常驻线程。
     """
     try:
-        import ctypes
-        from ctypes import wintypes
-
         user32 = ctypes.windll.user32
-        found = []
-
-        @ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
-        def _enum(hwnd, _lparam):
-            cls = ctypes.create_unicode_buffer(64)
-            user32.GetClassNameW(hwnd, cls, 64)
-            if cls.value != GAME_WINDOW_CLASS:
-                return True
-            title = ctypes.create_unicode_buffer(128)
-            user32.GetWindowTextW(hwnd, title, 128)
-            if GAME_WINDOW_TITLE in title.value:
-                found.append(hwnd)
-            return True
-
-        user32.EnumWindows(_enum, 0)
-        if not found:
+        hwnd = foreground_guard.find_game_window()
+        if not hwnd:
             print("[CampaignInit] 未找到游戏窗口，跳过激活")
-            return False
+            return None
 
-        hwnd = found[0]
         user32.ShowWindow(hwnd, 9)  # SW_RESTORE
         user32.SetForegroundWindow(hwnd)
         user32.BringWindowToTop(hwnd)
         print(f"[CampaignInit] 已激活游戏窗口 hwnd={hwnd}")
-        return True
+        return hwnd
     except Exception as exc:  # noqa: BLE001 - 激活失败不能影响推关
         print(f"[CampaignInit] 激活游戏窗口失败: {exc}")
-        return False
+        return None
 
 
 # =============================================
@@ -260,7 +240,7 @@ class CampaignInit(CustomAction):
 
         # 先把游戏窗口激活到前台：AnchoredTouch 只注入触控，不会激活窗口，
         # 非前台时客户端可能吞掉点击（表现为有特效、无响应）。
-        _activate_game_window()
+        game_hwnd = _activate_game_window()
 
         # 参数存放在 AutoCampaign 节点的 attach 扩展字段中。
         # attach 在多次 pipeline_override 时用 dict merge 累积合并，不会像顶层字段那样被丢弃，
@@ -312,6 +292,11 @@ class CampaignInit(CustomAction):
         # 三个节点都是模板识别，不再依赖固定坐标；进关后的去向由
         # _set_stage_entry() 按当前模式改写成固定坐标入口（幻灵挑战 / 挑战）。
         _set_stage_entry(context, _campaign_state["mode"])
+
+        # 运行期保活：AnchoredTouch 不激活窗口，游戏掉到后台后可能吞点，
+        # 交给常驻线程补 WM_ACTIVATE（见 foreground_guard.py）。
+        foreground_guard.start(attach, hwnd=game_hwnd)
+
         print(f"[CampaignInit] 入口={entry} 后缀={_RES_SUFFIX!r}")
         context.override_next(
             argv.node_name,
@@ -488,5 +473,6 @@ class CampaignAbort(CustomAction):
 
     def run(self, context, argv):
         print("[CampaignAbort] 全部尝试失败，任务终止")
+        foreground_guard.stop()
         return False
 

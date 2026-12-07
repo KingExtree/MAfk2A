@@ -864,3 +864,43 @@ Protocol version mismatch client: [req.version=v6.0.0] [req.protocol=9] server: 
 修法：发布包预置 `"AutoDetectOnConnectionFailed": false`（`tools/install.py::install_default_instance()`）。这样枚举未完成时点开始会被明确拒绝（「未选择连接目标」），不会产生一次失败任务；枚举完成后 MFA 会按预置的 `DesktopWindowClassName` / `DesktopWindowName` 自动选中窗口（日志 15:53:36.636 的 `ChangeDevice`），此时再点开始即可。
 
 上游建议（可提 PR）：`StartTask` 在 `Processor.Start()` 前也调用一次 `RefreshConnectionTargetIfNeededAsync()`，与 `Reconnect` 对齐，就能彻底消掉这个窗口期。
+
+## 二十、后台保活：非前台时给游戏补 WM_ACTIVATE（2026-12-07）
+
+### 20.1 问题
+
+`AnchoredTouch` 只做合成触控注入（`CreateSyntheticPointerDevice` + `InjectSyntheticPointerInput`），按设计**不激活目标窗口**。实测 PC 客户端掉到后台后，部分点击会「发出去但没反应」：日志里 `touch_down` / `touch_up` 齐全、`hwnd_=true`，on_error 截图也显示按钮完全没被按过（例如 `OpenRecommended` 连点 4 次、20 s 后面板仍未打开）。而背景截图走 `PrintWindow`，窗口不在前台照样能截到画面，所以日志层面看不出异常。
+
+### 20.2 方案
+
+`agent/foreground_guard.py`：常驻 daemon 线程，每 200 ms 查一次 `GetForegroundWindow()`：
+
+- 游戏已是前台 → 什么都不发（本来就能点）；
+- 不是前台 → `PostMessageW(hwnd, WM_ACTIVATE, WA_ACTIVE, 0)` + `PostMessageW(hwnd, WM_ACTIVATEAPP, TRUE, tid)`，让 Unity 自己认为被激活；
+- 不调用 `SetForegroundWindow`，不抢焦点、不移动窗口，符合「后台可用、窗口不乱飞」的目标。
+
+其它细节：
+
+- 补发有节流：同一轮里至少间隔 1 s，避免游戏不吃这条消息时每秒灌 5 条；
+- 窗口最小化或不可见时跳过（此时补激活没有意义）；
+- `hwnd` 失效（游戏重启）会自动重新枚举（类名 `UnityWndClass` + 标题含「剑与远征」）；
+- 生命周期：`CampaignInit` 启动（顺手把任务开始的真实激活结果作为初始 hwnd），`CampaignAbort` 停止；
+- 手动在 MFA 里停止任务不会经过 `CampaignAbort`，线程会留到 agent 进程结束；要立刻停可关掉 MFA 或设开关。
+
+### 20.3 开关
+
+- `AutoCampaign` 的 `attach` 里加 `keep_foreground: "false"`（pipeline_override 参数，不必改 UI）；
+- 或环境变量 `MAFK2A_KEEP_FOREGROUND=0`；
+- 默认开启。关闭后行为回到「只在 `CampaignInit` 里激活一次」。
+
+### 20.4 验证方法
+
+启动日志里应出现：
+
+```
+[ForegroundGuard] 已启动（间隔 200 ms）
+[ForegroundGuard] 已绑定游戏窗口 hwnd=...
+[ForegroundGuard] 已补发激活消息 N 次（前台句柄=...）
+```
+
+若补发之后点击恢复正常，说明 Unity 的输入门控确实看这两个消息；若补发无效，需退回真激活（`SetForegroundWindow`）或前台输入模式（`mouse: Seize`）。注意这条线程会让游戏在后台持续认为自己是激活状态、继续渲染，属预期代价。
