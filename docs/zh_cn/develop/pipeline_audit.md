@@ -917,4 +917,5 @@ StartBattle(识别 battle_button) --click--> StartBattleTap2(DirectHit, pre 2000
 - 间隔 2 s：第一次点空时第二次几乎必然落在按钮上；若第一次已经进战斗，后续点击落在战斗画面上，游戏会忽略。
 - 代价：极快结束的战斗（< 4 s）里，第三次点击可能落在结算页的「挑战」上。正常战斗 10 s 以上，接受该风险。
 - 分辨率：`StartBattleTap2(_1080)` 的 `target` 分别为 `[609,1195]` / `[1280,992]`（按钮框中心）。
+- 坑：`DirectHit` 命中框恒为 `[0,0,0,0]`，点击必须给 `action.param.target`；写在节点顶层的 `target` 会被忽略，日志表现为 `Actuator::click failed to get target rect [name=StartBattleTap2]` → `node not completed` → 直接掉进 `on_error`（2026-12-07 实战踩到）。
 
