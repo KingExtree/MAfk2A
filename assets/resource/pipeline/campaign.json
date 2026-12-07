@@ -565,9 +565,9 @@
         "action": {
             "type": "Click"
         },
-        "post_delay": 1000,
+        "post_delay": 0,
         "next": [
-            "WaitBattleEnd"
+            "StartBattleTap2"
         ],
         "on_error": [
             "CampaignRecover"
@@ -588,9 +588,9 @@
             "param": {}
         },
         "repeat": 1,
-        "post_delay": 1000,
+        "post_delay": 0,
         "next": [
-            "WaitBattleEnd_1080"
+            "StartBattleTap2_1080"
         ],
         "on_error": [
             "CampaignRecover"
@@ -1838,5 +1838,125 @@
         "next": [
             "CampaignEnterStageNormal_1080"
         ]
+    },
+    "StartBattleTap2": {
+        "recognition": {
+            "type": "DirectHit",
+            "param": {}
+        },
+        "action": {
+            "type": "Click",
+            "param": {}
+        },
+        "target": [
+            609,
+            1195
+        ],
+        "pre_delay": 2000,
+        "post_delay": 0,
+        "rate_limit": 200,
+        "timeout": 5000,
+        "next": [
+            "StartBattleTap3"
+        ],
+        "on_error": [
+            "CampaignRecover"
+        ],
+        "$__mpe_code": {
+            "position": {
+                "x": 1612,
+                "y": 2242
+            }
+        }
+    },
+    "StartBattleTap3": {
+        "recognition": {
+            "type": "DirectHit",
+            "param": {}
+        },
+        "action": {
+            "type": "Click",
+            "param": {}
+        },
+        "target": [
+            609,
+            1195
+        ],
+        "pre_delay": 2000,
+        "post_delay": 0,
+        "rate_limit": 200,
+        "timeout": 5000,
+        "next": [
+            "WaitBattleEnd"
+        ],
+        "on_error": [
+            "CampaignRecover"
+        ],
+        "$__mpe_code": {
+            "position": {
+                "x": 1612,
+                "y": 2342
+            }
+        }
+    },
+    "StartBattleTap2_1080": {
+        "recognition": {
+            "type": "DirectHit",
+            "param": {}
+        },
+        "action": {
+            "type": "Click",
+            "param": {}
+        },
+        "target": [
+            1280,
+            992
+        ],
+        "pre_delay": 2000,
+        "post_delay": 0,
+        "rate_limit": 200,
+        "timeout": 5000,
+        "next": [
+            "StartBattleTap3_1080"
+        ],
+        "on_error": [
+            "CampaignRecover"
+        ],
+        "$__mpe_code": {
+            "position": {
+                "x": 1292,
+                "y": 1337
+            }
+        }
+    },
+    "StartBattleTap3_1080": {
+        "recognition": {
+            "type": "DirectHit",
+            "param": {}
+        },
+        "action": {
+            "type": "Click",
+            "param": {}
+        },
+        "target": [
+            1280,
+            992
+        ],
+        "pre_delay": 2000,
+        "post_delay": 0,
+        "rate_limit": 200,
+        "timeout": 5000,
+        "next": [
+            "WaitBattleEnd_1080"
+        ],
+        "on_error": [
+            "CampaignRecover"
+        ],
+        "$__mpe_code": {
+            "position": {
+                "x": 1292,
+                "y": 1437
+            }
+        }
     }
 }
