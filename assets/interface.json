@@ -4,7 +4,7 @@
     "description": "剑与远征：启程",
     "contact": "",
     "license": "MIT",
-    "welcome": "欢迎使用 MAFK2A！",
+    "welcome": "**2.0 已更新** —— 由于 MFA 目前的一些问题，请**重新下载群里发的完整包**，不要从管理器里更新。\n\n1. 任务流程重构，大部分节点改为图像识别，大幅增加了速度和稳定性\n2. 现在从主界面和推图界面都可以开始任务了\n3. 分辨率自动调整，只分横竖屏\n4. 控制方式大更新，游戏窗口不再乱飞，真正的后台可用",
     "github": "https://github.com/KingExtree/MAfk2A",
     "version": "2.0.0",
     "controller": [

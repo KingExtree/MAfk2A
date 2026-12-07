@@ -839,3 +839,28 @@ Protocol version mismatch client: [req.version=v6.0.0] [req.protocol=9] server: 
 即「窗口枚举完成 → 选中设备 → 写入句柄」比点启动晚约 0.4 s，这时控制器配置里的句柄还是 0。用户侧等候窗口列表出现再点启动即可，从资源包这一侧无法规避。
 
 本版同时删除了「桌面端-前台」控制器（已确认不再使用），`interface.json` 只保留「桌面端-后台」。
+## 十八、2026-12-07 启动即失败：MFA 的窗口枚举还没出结果就点「开始」
+
+用户反馈「打开 MFA 瞬间就报连接失败，手动点一下重新连接才行」。日志（`log_20261207_155400.zip`）里的时间线是：
+
+```
+15:53:28.900  启动 MFA
+15:53:35.928  刷新设备开始（异步）            ← AutoDetectDevice 开始枚举窗口
+15:53:36.152  正在连接至窗口......
+15:53:36.166  启动任务开始
+15:53:36.396  窗口名称：（空） / 窗口句柄：0
+15:53:36.399  初始化控制器失败：Value cannot be zero.（Parameter 'info.Handle')
+15:53:36.636  当前连接目标变更：device=剑与远征：启程（0x2098A）  ← 枚举这时才结束
+```
+
+根因是**竞态**，不是配置错：
+
+- MFA 启动后要枚举一次桌面窗口（约 0.4–0.7 s），期间 `CurrentDevice` 还是空的；
+- `StartTask` 里 `skipDeviceCheck` 包含 `AutoDetectOnConnectionFailed`（默认 **true**），所以「还没选设备」也能开始；
+- `MaaWin32Controller` 需要窗口句柄，拿到 0 就抛 `ArgumentException: Value cannot be zero. (Parameter 'info.Handle')`。
+
+「重新连接」按钮之所以有效，是因为它先跑 `RefreshConnectionTargetIfNeededAsync()`——发现当前窗口无效就重新枚举——再连。
+
+修法：发布包预置 `"AutoDetectOnConnectionFailed": false`（`tools/install.py::install_default_instance()`）。这样枚举未完成时点开始会被明确拒绝（「未选择连接目标」），不会产生一次失败任务；枚举完成后 MFA 会按预置的 `DesktopWindowClassName` / `DesktopWindowName` 自动选中窗口（日志 15:53:36.636 的 `ChangeDevice`），此时再点开始即可。
+
+上游建议（可提 PR）：`StartTask` 在 `Processor.Start()` 前也调用一次 `RefreshConnectionTargetIfNeededAsync()`，与 `Reconnect` 对齐，就能彻底消掉这个窗口期。

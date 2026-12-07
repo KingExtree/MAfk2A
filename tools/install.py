@@ -228,6 +228,13 @@ def install_default_instance():
         "Win32ControlKeyboardType": MAA_WIN32_INPUT_POST_MESSAGE,
         "Win32ControlScreenCapType": "PrintWindow",
         "InstanceName": "配置 1",
+        # MFA 启动时窗口枚举是异步的（约 0.7 s），而 StartTask 在
+        # AutoDetectOnConnectionFailed=true（默认）时会跳过"是否已选设备"的检查，
+        # 于是刚打开就点开始会用 hwnd=0 去建控制器，
+        # 报 "Value cannot be zero. (Parameter 'info.Handle')"。
+        # 关掉它：设备列表还没出来时开始会被明确拒绝（"未选择连接目标"），
+        # 枚举完成后 MFA 会按上面的类名/标题自动选中窗口，再点开始即可。
+        "AutoDetectOnConnectionFailed": False,
     }
 
     target = install_path / "config" / "instances" / "default.json"
