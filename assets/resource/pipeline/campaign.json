@@ -361,8 +361,11 @@
                 "y": 1824
             }
         },
-        "pre_delay": 0,
-        "rate_limit": 200
+        "pre_delay": 1200,
+        "rate_limit": 200,
+        "on_error": [
+            "CampaignRecover"
+        ]
     },
     "HandleDefeat_1080": {
         "action": {
@@ -381,8 +384,11 @@
                 "y": 919
             }
         },
-        "pre_delay": 0,
-        "rate_limit": 200
+        "pre_delay": 1200,
+        "rate_limit": 200,
+        "on_error": [
+            "CampaignRecover"
+        ]
     },
     "HandleVictory": {
         "action": {
@@ -640,7 +646,10 @@
             }
         },
         "pre_delay": 0,
-        "rate_limit": 200
+        "rate_limit": 200,
+        "on_error": [
+            "CampaignRecover"
+        ]
     },
     "TryFormation_1080": {
         "action": {
@@ -663,7 +672,10 @@
             }
         },
         "pre_delay": 0,
-        "rate_limit": 200
+        "rate_limit": 200,
+        "on_error": [
+            "CampaignRecover"
+        ]
     },
     "UseFormation": {
         "recognition": {

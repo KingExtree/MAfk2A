@@ -919,3 +919,14 @@ StartBattle(识别 battle_button) --click--> StartBattleTap2(DirectHit, pre 2000
 - 分辨率：`StartBattleTap2(_1080)` 的 `target` 分别为 `[609,1195]` / `[1280,992]`（按钮框中心）。
 - 坑：`DirectHit` 命中框恒为 `[0,0,0,0]`，点击必须给 `action.param.target`；写在节点顶层的 `target` 会被忽略，日志表现为 `Actuator::click failed to get target rect [name=StartBattleTap2]` → `node not completed` → 直接掉进 `on_error`（2026-12-07 实战踩到）。
 
+## 二十二、HandleDefeat 没有 on_error：一次点空就整任务失败
+
+2026-12-07 实战：幻灵 10 套阵容全败后，`CampaignNextFormation` 判定 `SWITCH_MODE`，点一次 `BACK`（65,1211）并 `override_next(CampaignStagePage)`；这一下点空（日志显示 `DefeatIndicator` 命中后 224 ms 就点了，战败页动画还没结束），`CampaignStagePage` 20 s 认不到，接着走 `on_error`——而 `HandleDefeat` **根本没有 `on_error`**，框架记 `invalid node id, handle error` 后 `next` 为空，直接 `Tasker.Task.Failed`，恢复链路一次都没跑。
+
+修法：
+
+- `HandleDefeat` / `HandleDefeat_1080` 加 `pre_delay: 1200`（等战败页动画稳定再点 `BACK`）；
+- 两者补 `on_error: ["CampaignRecover"]`（万一还点空，恢复链路会再点一次 `BACK` 并回到选关页）；
+- `TryFormation` / `TryFormation_1080` 同类缺口一并补上。
+
+排查口诀：`Tasker.Task.Failed` 紧跟在 `invalid node id, handle error` 后面 ⇒ 看该节点的 `on_error` 是不是空的（不是"恢复失败"，是"没有恢复"）。
