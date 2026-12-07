@@ -342,11 +342,7 @@
             }
         },
         "timeout": 5000,
-        "repeat": 1,
-        "target": [
-            1193,
-            1037
-        ]
+        "repeat": 1
     },
     "HandleDefeat": {
         "action": {
@@ -538,11 +534,7 @@
         "pre_delay": 1200,
         "rate_limit": 200,
         "timeout": 5000,
-        "repeat": 1,
-        "target": [
-            588,
-            1000
-        ]
+        "repeat": 1
     },
     "StartBattle": {
         "recognition": {
@@ -565,9 +557,9 @@
         "action": {
             "type": "Click"
         },
-        "post_delay": 1000,
+        "post_delay": 0,
         "next": [
-            "WaitBattleEnd"
+            "StartBattleTap2"
         ],
         "on_error": [
             "CampaignRecover"
@@ -585,12 +577,17 @@
     "StartBattle_1080": {
         "action": {
             "type": "Click",
-            "param": {}
+            "param": {
+                "target": [
+                    1280,
+                    992
+                ]
+            }
         },
         "repeat": 1,
-        "post_delay": 1000,
+        "post_delay": 0,
         "next": [
-            "WaitBattleEnd_1080"
+            "StartBattleTap2_1080"
         ],
         "on_error": [
             "CampaignRecover"
@@ -620,11 +617,7 @@
                 ]
             }
         },
-        "timeout": 5000,
-        "target": [
-            1280,
-            992
-        ]
+        "timeout": 5000
     },
     "TryFormation": {
         "action": {
@@ -750,10 +743,6 @@
         "on_error": [
             "UseFormation_1080Retry1",
             "StartBattle_1080"
-        ],
-        "target": [
-            1019,
-            890
         ]
     },
     "VictoryIndicator": {
@@ -1147,11 +1136,7 @@
         "pre_delay": 0,
         "rate_limit": 200,
         "timeout": 5000,
-        "repeat": 1,
-        "target": [
-            588,
-            1000
-        ]
+        "repeat": 1
     },
     "OpenRecommended_1080Retry2": {
         "recognition": {
@@ -1191,11 +1176,7 @@
         "pre_delay": 0,
         "rate_limit": 200,
         "timeout": 5000,
-        "repeat": 1,
-        "target": [
-            588,
-            1000
-        ]
+        "repeat": 1
     },
     "RecommendedPanel_1080": {
         "recognition": {
@@ -1276,10 +1257,6 @@
         "on_error": [
             "UseFormation_1080Retry2",
             "StartBattle_1080"
-        ],
-        "target": [
-            1019,
-            890
         ]
     },
     "UseFormation_1080Retry2": {
@@ -1320,10 +1297,6 @@
         "repeat": 1,
         "on_error": [
             "StartBattle_1080"
-        ],
-        "target": [
-            1019,
-            890
         ]
     },
     "BattleRetry_1080Retry1": {
@@ -1361,11 +1334,7 @@
             }
         },
         "timeout": 5000,
-        "repeat": 1,
-        "target": [
-            1193,
-            1037
-        ]
+        "repeat": 1
     },
     "BattleRetry_1080Retry2": {
         "action": {
@@ -1401,11 +1370,7 @@
             }
         },
         "timeout": 5000,
-        "repeat": 1,
-        "target": [
-            1193,
-            1037
-        ]
+        "repeat": 1
     },
     "CampaignOpenPlayMenu": {
         "recognition": {
@@ -1838,5 +1803,129 @@
         "next": [
             "CampaignEnterStageNormal_1080"
         ]
+    },
+    "StartBattleTap2": {
+        "recognition": {
+            "type": "DirectHit",
+            "param": {}
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [
+                    609,
+                    1195
+                ]
+            }
+        },
+        "pre_delay": 2000,
+        "post_delay": 0,
+        "rate_limit": 200,
+        "timeout": 5000,
+        "next": [
+            "StartBattleTap3"
+        ],
+        "on_error": [
+            "CampaignRecover"
+        ],
+        "$__mpe_code": {
+            "position": {
+                "x": 1612,
+                "y": 2242
+            }
+        }
+    },
+    "StartBattleTap3": {
+        "recognition": {
+            "type": "DirectHit",
+            "param": {}
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [
+                    609,
+                    1195
+                ]
+            }
+        },
+        "pre_delay": 2000,
+        "post_delay": 0,
+        "rate_limit": 200,
+        "timeout": 5000,
+        "next": [
+            "WaitBattleEnd"
+        ],
+        "on_error": [
+            "CampaignRecover"
+        ],
+        "$__mpe_code": {
+            "position": {
+                "x": 1612,
+                "y": 2342
+            }
+        }
+    },
+    "StartBattleTap2_1080": {
+        "recognition": {
+            "type": "DirectHit",
+            "param": {}
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [
+                    1280,
+                    992
+                ]
+            }
+        },
+        "pre_delay": 2000,
+        "post_delay": 0,
+        "rate_limit": 200,
+        "timeout": 5000,
+        "next": [
+            "StartBattleTap3_1080"
+        ],
+        "on_error": [
+            "CampaignRecover"
+        ],
+        "$__mpe_code": {
+            "position": {
+                "x": 1292,
+                "y": 1337
+            }
+        }
+    },
+    "StartBattleTap3_1080": {
+        "recognition": {
+            "type": "DirectHit",
+            "param": {}
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [
+                    1280,
+                    992
+                ]
+            }
+        },
+        "pre_delay": 2000,
+        "post_delay": 0,
+        "rate_limit": 200,
+        "timeout": 5000,
+        "next": [
+            "WaitBattleEnd_1080"
+        ],
+        "on_error": [
+            "CampaignRecover"
+        ],
+        "$__mpe_code": {
+            "position": {
+                "x": 1292,
+                "y": 1437
+            }
+        }
     }
 }

@@ -904,3 +904,18 @@ Protocol version mismatch client: [req.version=v6.0.0] [req.protocol=9] server: 
 ```
 
 若补发之后点击恢复正常，说明 Unity 的输入门控确实看这两个消息；若补发无效，需退回真激活（`SetForegroundWindow`）或前台输入模式（`mouse: Seize`）。注意这条线程会让游戏在后台持续认为自己是激活状态、继续渲染，属预期代价。
+
+## 二十一、战斗按钮连点：不要靠「重试链」补点
+
+`StartBattle` 的下一步是 `WaitBattleEnd`（没有可识别目标），重试链在这里**永远不会触发**——点空一次就直接进入长达 300 s 的战斗等待。2026-12-07 起改为三次定时点击：
+
+```
+StartBattle(识别 battle_button) --click--> StartBattleTap2(DirectHit, pre 2000) --> StartBattleTap3(pre 2000) --> WaitBattleEnd
+```
+
+- 后两次用 `DirectHit`（不做识别）：点完第一次按钮就消失，再识别必然超时。
+- 间隔 2 s：第一次点空时第二次几乎必然落在按钮上；若第一次已经进战斗，后续点击落在战斗画面上，游戏会忽略。
+- 代价：极快结束的战斗（< 4 s）里，第三次点击可能落在结算页的「挑战」上。正常战斗 10 s 以上，接受该风险。
+- 分辨率：`StartBattleTap2(_1080)` 的 `target` 分别为 `[609,1195]` / `[1280,992]`（按钮框中心）。
+- 坑：`DirectHit` 命中框恒为 `[0,0,0,0]`，点击必须给 `action.param.target`；写在节点顶层的 `target` 会被忽略，日志表现为 `Actuator::click failed to get target rect [name=StartBattleTap2]` → `node not completed` → 直接掉进 `on_error`（2026-12-07 实战踩到）。
+
