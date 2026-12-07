@@ -10,10 +10,10 @@ Call set_orientation("portrait"/"landscape") at runtime
 # ---------------------------------------------------------------------------
 # Per-resolution coordinate dictionaries
 # ---------------------------------------------------------------------------
+# 只放「没有稳定视觉特征、只能盲点」的按钮。结算页「下一关」和战败「再次挑战」
+# 已经改成模板识别（CampaignVictoryContinue / BattleRetry），不要再往表里加回来。
 _COORDS_720 = {
     "RIGHT_ARROW":   (658, 682),
-    "NEXT_BUTTON":   (494, 1210),
-    "RETRY_BUTTON":  (511, 1207),
     "BACK_BUTTON":   (65,  1211),
     "HELP_INPUT":    (241, 1049),
     "HELP_SEND":     (655, 1046),
@@ -24,8 +24,6 @@ _COORDS_720 = {
 # 不需要整表重算——其余点不受影响。
 _COORDS_1080 = {
     "RIGHT_ARROW":   (1216, 578),
-    "NEXT_BUTTON":   (1197, 1025),
-    "RETRY_BUTTON":  (1197, 1024),
     "BACK_BUTTON":   (476, 1009),
     "HELP_INPUT":    (840, 885),
     "HELP_SEND":     (1207, 885),

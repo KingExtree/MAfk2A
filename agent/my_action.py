@@ -345,8 +345,9 @@ class CampaignResetFormation(CustomAction):
         _update_try_formation(context, 1, mode)
 
         # 胜利后不再识别结算页「挑战」按钮：HandleVictory 的 post_delay 先等结算动画，
-        # 然后 CampaignVictoryContinue 直接点结算页底部的固定坐标（720 是 483,1209；
-        # 1080 是 1180,1014）进下一关，它的 next 指回 OpenRecommended。
+        # 然后 CampaignVictoryContinue 直接点结算页底部的固定坐标进下一关，它的 next
+        # 指回 OpenRecommended。坐标写在 pipeline 节点里（720 是 483,1209；
+        # 1080 是 1195,1023），这里不再重复一份，改坐标请改节点。
         #
         # 注意：等结算走完的延迟放在节点 post_delay / pre_delay 里，不能在这里 sleep——
         # agent 侧自定义动作有 5 秒响应超时（Transceiver timeout_=5000ms），

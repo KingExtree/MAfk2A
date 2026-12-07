@@ -450,11 +450,16 @@ deps/tools/*
 # Tools
 tools/ImageCropper/**/*.png
 
-# 运行时产物：只忽略仓库根目录下的，避免连带忽略 assets/config/resolution.json
+# 运行时产物：只忽略仓库根目录下的
 /config/
 /debug/
 /logs/
 /log_*/
+
+# 早期 MaaPiCli 布局遗留的本机状态（控制器名、hwnd、active 分辨率都是开发机产物，
+# 与 assets/interface.json 对不上，也没有任何代码引用）。
+# 真正在用的配置是仓库根的 /config/ 和发布包的 install/config/，这两处不被本规则影响。
+/assets/config/
 
 # agent 目录 junction（开发期让 assets/agent/main.py 也能解析到仓库根 agent/）
 assets/agent
