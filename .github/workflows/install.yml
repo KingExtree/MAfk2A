@@ -4,8 +4,18 @@ env:
   # 版本控制：
   # - 设置 VERSION 为空字符串时，下载 latest 版本
   # - 设置 VERSION 为具体版本号时（如 v1.2.3），下载指定版本
-  MAAFW_VERSION: ""
+  #
+  # MaaFramework 必须钉死，不能用 latest（v2.0.0-alpha.10 就是这么坏的）：
+  # - MFAAvalonia 2.16.6 内置的 MaaFramework.Binding 是 5.10.0，只认 5.x 的 Win32 接口；
+  # - agent 侧 maafw 锁在 5.16.1，protocol 为 8；
+  # - 上游 latest 一跳到 6.0.0（protocol 9）就会「Protocol version mismatch: client v6.0.0/9
+  #   server v5.16.1/8」+ 控制器拿不到窗口句柄（value cannot be zero info.Handle）。
+  MAAFW_VERSION: "v5.16.1"
   MFAA_VERSION: ""
+  # agent 侧 Python 包必须与 agent/requirements.txt 的区间一致：
+  # maafw 的 protocol 版本要和 MFAAvalonia 内置的 MaaFramework 对齐，
+  # 直接下 latest 会在上游发版后悄悄换成不兼容的组合。
+  MAAFW_PY_REQ: "maafw>=5.16.1,<5.17"
 
 on:
   push:
@@ -171,19 +181,19 @@ jobs:
           WHEEL_DIR="/tmp/maafw-wheels"
           mkdir -p "$WHEEL_DIR"
 
-          echo "Downloading maafw wheels for platform: $PIP_PLATFORM (Python $PY_MAJOR_MINOR)"
+          echo "Downloading ${MAAFW_PY_REQ} wheels for platform: $PIP_PLATFORM (Python $PY_MAJOR_MINOR)"
           python -m pip download \
             --platform "$PIP_PLATFORM" \
             --python-version "$PY_MAJOR_MINOR" \
             --only-binary :all: \
             --dest "$WHEEL_DIR" \
-            maafw 2>&1 || {
+            "$MAAFW_PY_REQ" 2>&1 || {
               echo "Retrying without --only-binary..."
               python -m pip download \
                 --platform "$PIP_PLATFORM" \
                 --python-version "$PY_MAJOR_MINOR" \
                 --dest "$WHEEL_DIR" \
-                maafw
+                "$MAAFW_PY_REQ"
             }
 
           echo "Downloaded wheels:"

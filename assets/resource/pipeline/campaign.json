@@ -1,39 +1,23 @@
 {
-    "$__mpe_config_campaign": {
-        "$__mpe_code": {
-            "prefix": "",
-            "coordinateMode": "absolute-v1",
-            "lastSyncTime": 1786794880139,
-            "isModifiedExternally": false,
-            "filePath": "D:\\文档\\MAFK2A\\MAfk2A\\assets\\resource\\pipeline\\campaign.json",
-            "savedViewport": {
-                "x": -811,
-                "y": -625,
-                "zoom": 0.66
-            },
-            "filename": "campaign",
-            "version": "v1.7.6"
-        }
-    },
     "AutoCampaign": {
         "action": {
             "type": "Custom",
             "param": {
-                "custom_action": "CampaignInit",
-                "custom_action_param": {
-                    "send_help": "false"
-                }
+                "custom_action": "CampaignInit"
             }
         },
         "next": [
-            "CampaignPhantomEntry"
+            "CampaignStageProbe",
+            "CampaignOpenPlayMenu"
         ],
         "$__mpe_code": {
             "position": {
                 "x": 12,
                 "y": 2157
             }
-        }
+        },
+        "pre_delay": 0,
+        "rate_limit": 200
     },
     "CampaignHelpChat": {
         "action": {
@@ -56,7 +40,9 @@
                 "x": 2652,
                 "y": 666
             }
-        }
+        },
+        "pre_delay": 0,
+        "rate_limit": 200
     },
     "CampaignHelpChat_1080": {
         "action": {
@@ -79,30 +65,9 @@
                 "x": 2652,
                 "y": 339
             }
-        }
-    },
-    "CampaignHelpChat_550": {
-        "action": {
-            "type": "Click",
-            "param": {
-                "target": [
-                    513,
-                    442,
-                    1,
-                    1
-                ]
-            }
         },
-        "post_delay": 1000,
-        "next": [
-            "CampaignHelpGuild1_550"
-        ],
-        "$__mpe_code": {
-            "position": {
-                "x": 2652,
-                "y": 12
-            }
-        }
+        "pre_delay": 0,
+        "rate_limit": 200
     },
     "CampaignHelpGuild1": {
         "action": {
@@ -125,7 +90,9 @@
                 "x": 2972,
                 "y": 666
             }
-        }
+        },
+        "pre_delay": 0,
+        "rate_limit": 200
     },
     "CampaignHelpGuild1_1080": {
         "action": {
@@ -148,30 +115,9 @@
                 "x": 2972,
                 "y": 339
             }
-        }
-    },
-    "CampaignHelpGuild1_550": {
-        "action": {
-            "type": "Click",
-            "param": {
-                "target": [
-                    44,
-                    291,
-                    1,
-                    1
-                ]
-            }
         },
-        "post_delay": 800,
-        "next": [
-            "CampaignHelpGuild2_550"
-        ],
-        "$__mpe_code": {
-            "position": {
-                "x": 2972,
-                "y": 12
-            }
-        }
+        "pre_delay": 0,
+        "rate_limit": 200
     },
     "CampaignHelpGuild2": {
         "action": {
@@ -194,7 +140,9 @@
                 "x": 3292,
                 "y": 666
             }
-        }
+        },
+        "pre_delay": 0,
+        "rate_limit": 200
     },
     "CampaignHelpGuild2_1080": {
         "action": {
@@ -217,30 +165,9 @@
                 "x": 3292,
                 "y": 339
             }
-        }
-    },
-    "CampaignHelpGuild2_550": {
-        "action": {
-            "type": "Click",
-            "param": {
-                "target": [
-                    130,
-                    194,
-                    1,
-                    1
-                ]
-            }
         },
-        "post_delay": 800,
-        "next": [
-            "CampaignHelpSend"
-        ],
-        "$__mpe_code": {
-            "position": {
-                "x": 3292,
-                "y": 12
-            }
-        }
+        "pre_delay": 0,
+        "rate_limit": 200
     },
     "CampaignHelpSend": {
         "action": {
@@ -257,169 +184,25 @@
                 "x": 3612,
                 "y": 377
             }
-        }
-    },
-    "CampaignNormalEntry": {
-        "action": {
-            "type": "Click",
-            "param": {
-                "target": [
-                    551,
-                    1071,
-                    1,
-                    1
-                ]
-            }
         },
-        "post_delay": 2500,
-        "next": [
-            "OpenRecommended"
-        ],
-        "$__mpe_code": {
-            "position": {
-                "x": 332,
-                "y": 2462
-            }
-        }
-    },
-    "CampaignNormalEntry_1080": {
-        "action": {
-            "type": "Click",
-            "param": {
-                "target": [
-                    1252,
-                    911,
-                    1,
-                    1
-                ]
-            }
-        },
-        "post_delay": 2500,
-        "next": [
-            "OpenRecommended_1080"
-        ],
-        "$__mpe_code": {
-            "position": {
-                "x": 12,
-                "y": 1557
-            }
-        }
-    },
-    "CampaignNormalEntry_550": {
-        "action": {
-            "type": "Click",
-            "param": {
-                "target": [
-                    408,
-                    829,
-                    1,
-                    1
-                ]
-            }
-        },
-        "post_delay": 2500,
-        "next": [
-            "OpenRecommended_550"
-        ],
-        "$__mpe_code": {
-            "position": {
-                "x": 1852,
-                "y": 1557
-            }
-        }
-    },
-    "CampaignPhantomEntry": {
-        "action": {
-            "type": "Click",
-            "param": {
-                "target": [
-                    190,
-                    1071,
-                    1,
-                    1
-                ]
-            }
-        },
-        "post_delay": 2500,
-        "next": [
-            "OpenRecommended"
-        ],
-        "$__mpe_code": {
-            "position": {
-                "x": 332,
-                "y": 2135
-            }
-        }
-    },
-    "CampaignPhantomEntry_1080": {
-        "action": {
-            "type": "Click",
-            "param": {
-                "target": [
-                    714,
-                    916,
-                    1,
-                    1
-                ]
-            }
-        },
-        "post_delay": 2500,
-        "next": [
-            "OpenRecommended_1080"
-        ],
-        "$__mpe_code": {
-            "position": {
-                "x": 12,
-                "y": 1230
-            }
-        }
-    },
-    "CampaignPhantomEntry_550": {
-        "action": {
-            "type": "Click",
-            "param": {
-                "target": [
-                    154,
-                    825,
-                    1,
-                    1
-                ]
-            }
-        },
-        "post_delay": 2500,
-        "next": [
-            "OpenRecommended_550"
-        ],
-        "$__mpe_code": {
-            "position": {
-                "x": 1852,
-                "y": 1230
-            }
-        }
+        "pre_delay": 0,
+        "rate_limit": 200
     },
     "CampaignStop": {
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "CampaignAbort"
+            }
+        },
         "$__mpe_code": {
             "position": {
                 "x": 3932,
                 "y": 409
             }
-        }
-    },
-    "CampaignStop_1080": {
-        "$__mpe_code": {
-            "position": {
-                "x": 12,
-                "y": 12
-            }
-        }
-    },
-    "CampaignStop_550": {
-        "$__mpe_code": {
-            "position": {
-                "x": 252,
-                "y": 12
-            }
-        }
+        },
+        "pre_delay": 0,
+        "rate_limit": 200
     },
     "DefeatIndicator": {
         "recognition": {
@@ -431,8 +214,12 @@
                     720,
                     251
                 ],
-                "template": "defeat_indicator_720p.png",
-                "threshold": 0.6
+                "template": [
+                    "defeat_indicator_720p.png"
+                ],
+                "threshold": [
+                    0.6
+                ]
             }
         },
         "timeout": 1000,
@@ -441,20 +228,29 @@
                 "x": 1692,
                 "y": 12
             }
-        }
+        },
+        "pre_delay": 0,
+        "rate_limit": 200,
+        "next": [
+            "HandleDefeat"
+        ]
     },
     "DefeatIndicator_1080": {
         "recognition": {
             "type": "TemplateMatch",
             "param": {
                 "roi": [
-                    614,
-                    71,
-                    678,
-                    209
+                    520,
+                    20,
+                    1400,
+                    320
                 ],
-                "template": "defeat_indicator_1080p.png",
-                "threshold": 0.6
+                "template": [
+                    "defeat_indicator_1080p.png"
+                ],
+                "threshold": [
+                    0.75
+                ]
             }
         },
         "timeout": 1000,
@@ -463,29 +259,94 @@
                 "x": 1212,
                 "y": 12
             }
-        }
+        },
+        "pre_delay": 0,
+        "rate_limit": 200,
+        "next": [
+            "HandleDefeat_1080"
+        ]
     },
-    "DefeatIndicator_550": {
+    "BattleRetry": {
         "recognition": {
             "type": "TemplateMatch",
             "param": {
                 "roi": [
-                    0,
-                    85,
-                    550,
-                    251
+                    300,
+                    1130,
+                    420,
+                    150
                 ],
-                "template": "defeat_indicator_550p.png",
-                "threshold": 0.6
+                "template": [
+                    "retry_button_720p.png"
+                ],
+                "threshold": [
+                    0.85
+                ]
             }
         },
-        "timeout": 1000,
+        "action": {
+            "type": "Click"
+        },
+        "post_delay": 1500,
+        "next": [
+            "OpenRecommended",
+            "CampaignStageFallback"
+        ],
+        "on_error": [
+            "BattleRetryRetry1",
+            "OpenRecommended",
+            "CampaignStageFallback"
+        ],
         "$__mpe_code": {
             "position": {
-                "x": 1932,
-                "y": 12
+                "x": 96,
+                "y": 1824
             }
-        }
+        },
+        "pre_delay": 0,
+        "rate_limit": 200,
+        "timeout": 5000
+    },
+    "BattleRetry_1080": {
+        "action": {
+            "type": "Click",
+            "param": {}
+        },
+        "post_delay": 500,
+        "next": [
+            "OpenRecommended_1080",
+            "CampaignStageFallback_1080"
+        ],
+        "on_error": [
+            "BattleRetry_1080Retry1",
+            "OpenRecommended_1080",
+            "CampaignStageFallback_1080"
+        ],
+        "pre_delay": 0,
+        "rate_limit": 200,
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    1000,
+                    940,
+                    420,
+                    140
+                ],
+                "template": [
+                    "retry_button_1080p.png"
+                ],
+                "threshold": [
+                    0.85
+                ]
+            }
+        },
+        "timeout": 5000,
+        "repeat": 1,
+        "target": [
+            1193,
+            1037
+        ]
     },
     "HandleDefeat": {
         "action": {
@@ -503,7 +364,9 @@
                 "x": 332,
                 "y": 1824
             }
-        }
+        },
+        "pre_delay": 0,
+        "rate_limit": 200
     },
     "HandleDefeat_1080": {
         "action": {
@@ -521,25 +384,9 @@
                 "x": 12,
                 "y": 919
             }
-        }
-    },
-    "HandleDefeat_550": {
-        "action": {
-            "type": "Custom",
-            "param": {
-                "custom_action": "CampaignNextFormation"
-            }
         },
-        "post_delay": 1500,
-        "next": [
-            "OpenRecommended_550"
-        ],
-        "$__mpe_code": {
-            "position": {
-                "x": 1852,
-                "y": 919
-            }
-        }
+        "pre_delay": 0,
+        "rate_limit": 200
     },
     "HandleVictory": {
         "action": {
@@ -548,13 +395,15 @@
                 "custom_action": "CampaignResetFormation"
             }
         },
-        "post_delay": 2000,
+        "post_delay": 0,
         "$__mpe_code": {
             "position": {
                 "x": 492,
                 "y": 12
             }
-        }
+        },
+        "pre_delay": 0,
+        "rate_limit": 200
     },
     "HandleVictory_1080": {
         "action": {
@@ -563,190 +412,219 @@
                 "custom_action": "CampaignResetFormation"
             }
         },
-        "post_delay": 2000,
+        "post_delay": 0,
         "$__mpe_code": {
             "position": {
                 "x": 732,
                 "y": 12
             }
-        }
-    },
-    "HandleVictory_550": {
-        "action": {
-            "type": "Custom",
-            "param": {
-                "custom_action": "CampaignResetFormation"
-            }
         },
-        "post_delay": 2000,
-        "$__mpe_code": {
-            "position": {
-                "x": 972,
-                "y": 12
-            }
-        }
+        "pre_delay": 0,
+        "rate_limit": 200
     },
     "OpenRecommended": {
         "recognition": {
             "type": "TemplateMatch",
             "param": {
                 "roi": [
-                    111,
-                    1128,
-                    178,
-                    135
+                    80,
+                    1080,
+                    260,
+                    200
                 ],
                 "template": [
-                    "Recommended_720p.png"
+                    "clearance_formation_720p.png"
+                ],
+                "threshold": [
+                    0.85
                 ]
             }
         },
         "action": {
             "type": "Click"
         },
-        "post_delay": 2000,
+        "post_delay": 800,
         "next": [
-            "TryFormation"
+            "RecommendedPanel"
+        ],
+        "on_error": [
+            "OpenRecommendedRetry1",
+            "RecommendedPanel"
         ],
         "$__mpe_code": {
             "position": {
                 "x": 652,
                 "y": 2142
             }
-        }
+        },
+        "pre_delay": 1200,
+        "rate_limit": 200,
+        "timeout": 5000
+    },
+    "RecommendedPanel": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    200,
+                    960,
+                    380,
+                    180
+                ],
+                "template": [
+                    "recommended_apply_720p.png"
+                ],
+                "threshold": [
+                    0.85
+                ]
+            }
+        },
+        "action": {
+            "type": "DoNothing"
+        },
+        "next": [
+            "TryFormation"
+        ],
+        "on_error": [
+            "CampaignRecover"
+        ],
+        "$__mpe_code": {
+            "position": {
+                "x": 652,
+                "y": 1620
+            }
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 200,
+        "timeout": 5000
     },
     "OpenRecommended_1080": {
         "recognition": {
             "type": "TemplateMatch",
             "param": {
                 "roi": [
-                    524,
-                    944,
-                    126,
-                    119
+                    500,
+                    940,
+                    220,
+                    120
                 ],
                 "template": [
-                    "Recommended_1080p.png"
+                    "clearance_formation_1080p.png"
+                ],
+                "threshold": [
+                    0.85
                 ]
             }
         },
         "action": {
-            "type": "Click"
+            "type": "Click",
+            "param": {}
         },
-        "post_delay": 2000,
+        "post_delay": 800,
         "next": [
-            "TryFormation_1080"
+            "RecommendedPanel_1080"
+        ],
+        "on_error": [
+            "OpenRecommended_1080Retry1",
+            "RecommendedPanel_1080"
         ],
         "$__mpe_code": {
             "position": {
                 "x": 332,
                 "y": 1230
             }
-        }
+        },
+        "pre_delay": 1200,
+        "rate_limit": 200,
+        "timeout": 5000,
+        "repeat": 1,
+        "target": [
+            588,
+            1000
+        ]
     },
-    "OpenRecommended_550": {
+    "StartBattle": {
         "recognition": {
             "type": "TemplateMatch",
             "param": {
                 "roi": [
-                    93,
-                    857,
-                    116,
-                    108
+                    480,
+                    1120,
+                    240,
+                    150
                 ],
                 "template": [
-                    "Recommended_550p.png"
+                    "battle_button_720p.png"
+                ],
+                "threshold": [
+                    0.85
                 ]
             }
         },
         "action": {
             "type": "Click"
         },
-        "post_delay": 2000,
-        "next": [
-            "TryFormation_550"
-        ],
-        "$__mpe_code": {
-            "position": {
-                "x": 2172,
-                "y": 1230
-            }
-        }
-    },
-    "StartBattle": {
-        "action": {
-            "type": "Click",
-            "param": {
-                "target": [
-                    607,
-                    1193,
-                    1,
-                    1
-                ]
-            }
-        },
-        "repeat": 3,
-        "repeat_delay": 500,
-        "post_delay": 2000,
+        "post_delay": 1000,
         "next": [
             "WaitBattleEnd"
+        ],
+        "on_error": [
+            "CampaignRecover"
         ],
         "$__mpe_code": {
             "position": {
                 "x": 1612,
                 "y": 2142
             }
-        }
+        },
+        "pre_delay": 0,
+        "rate_limit": 200,
+        "timeout": 5000
     },
     "StartBattle_1080": {
         "action": {
             "type": "Click",
-            "param": {
-                "target": [
-                    1287,
-                    1001,
-                    1,
-                    1
-                ]
-            }
+            "param": {}
         },
-        "repeat": 3,
-        "repeat_delay": 500,
-        "post_delay": 2000,
+        "repeat": 1,
+        "post_delay": 1000,
         "next": [
             "WaitBattleEnd_1080"
+        ],
+        "on_error": [
+            "CampaignRecover"
         ],
         "$__mpe_code": {
             "position": {
                 "x": 1292,
                 "y": 1237
             }
-        }
-    },
-    "StartBattle_550": {
-        "action": {
-            "type": "Click",
+        },
+        "pre_delay": 1200,
+        "rate_limit": 200,
+        "recognition": {
+            "type": "TemplateMatch",
             "param": {
-                "target": [
-                    470,
-                    911,
-                    1,
-                    1
+                "roi": [
+                    1080,
+                    940,
+                    360,
+                    140
+                ],
+                "template": [
+                    "start_battle_1080p.png"
+                ],
+                "threshold": [
+                    0.85
                 ]
             }
         },
-        "repeat": 3,
-        "repeat_delay": 500,
-        "post_delay": 2000,
-        "next": [
-            "WaitBattleEnd_550"
-        ],
-        "$__mpe_code": {
-            "position": {
-                "x": 3132,
-                "y": 1237
-            }
-        }
+        "timeout": 5000,
+        "target": [
+            1280,
+            992
+        ]
     },
     "TryFormation": {
         "action": {
@@ -767,7 +645,9 @@
                 "x": 972,
                 "y": 2157
             }
-        }
+        },
+        "pre_delay": 0,
+        "rate_limit": 200
     },
     "TryFormation_1080": {
         "action": {
@@ -788,42 +668,32 @@
                 "x": 652,
                 "y": 1252
             }
-        }
-    },
-    "TryFormation_550": {
-        "action": {
-            "type": "Custom",
-            "param": {
-                "custom_action": "CampaignFormationSelect",
-                "custom_action_param": {
-                    "campaign_mode": "phantom",
-                    "formation_index": "1"
-                }
-            }
         },
-        "next": [
-            "UseFormation_550"
-        ],
-        "$__mpe_code": {
-            "position": {
-                "x": 2492,
-                "y": 1252
-            }
-        }
+        "pre_delay": 0,
+        "rate_limit": 200
     },
     "UseFormation": {
-        "action": {
-            "type": "Click",
+        "recognition": {
+            "type": "TemplateMatch",
             "param": {
-                "target": [
-                    424,
-                    1054,
-                    1,
-                    1
+                "roi": [
+                    200,
+                    960,
+                    380,
+                    180
+                ],
+                "template": [
+                    "recommended_apply_720p.png"
+                ],
+                "threshold": [
+                    0.85
                 ]
             }
         },
-        "post_delay": 1000,
+        "action": {
+            "type": "Click"
+        },
+        "post_delay": 300,
         "next": [
             "StartBattle"
         ],
@@ -832,21 +702,21 @@
                 "x": 1292,
                 "y": 2142
             }
-        }
+        },
+        "pre_delay": 0,
+        "rate_limit": 200,
+        "timeout": 5000,
+        "on_error": [
+            "UseFormationRetry1",
+            "StartBattle"
+        ]
     },
     "UseFormation_1080": {
         "action": {
             "type": "Click",
-            "param": {
-                "target": [
-                    1007,
-                    878,
-                    1,
-                    1
-                ]
-            }
+            "param": {}
         },
-        "post_delay": 1000,
+        "post_delay": 300,
         "next": [
             "StartBattle_1080"
         ],
@@ -855,30 +725,36 @@
                 "x": 972,
                 "y": 1237
             }
-        }
-    },
-    "UseFormation_550": {
-        "action": {
-            "type": "Click",
+        },
+        "pre_delay": 0,
+        "rate_limit": 200,
+        "recognition": {
+            "type": "TemplateMatch",
             "param": {
-                "target": [
-                    326,
-                    816,
-                    1,
-                    1
+                "roi": [
+                    820,
+                    830,
+                    420,
+                    120
+                ],
+                "template": [
+                    "recommended_apply_1080p.png"
+                ],
+                "threshold": [
+                    0.85
                 ]
             }
         },
-        "post_delay": 1000,
-        "next": [
-            "StartBattle_550"
+        "timeout": 5000,
+        "repeat": 1,
+        "on_error": [
+            "UseFormation_1080Retry1",
+            "StartBattle_1080"
         ],
-        "$__mpe_code": {
-            "position": {
-                "x": 2812,
-                "y": 1237
-            }
-        }
+        "target": [
+            1019,
+            890
+        ]
     },
     "VictoryIndicator": {
         "recognition": {
@@ -890,8 +766,12 @@
                     720,
                     268
                 ],
-                "template": "victory_indicator_720p.png",
-                "threshold": 0.6
+                "template": [
+                    "victory_indicator_720p.png"
+                ],
+                "threshold": [
+                    0.6
+                ]
             }
         },
         "timeout": 1000,
@@ -900,20 +780,29 @@
                 "x": 2172,
                 "y": 12
             }
-        }
+        },
+        "pre_delay": 0,
+        "rate_limit": 200,
+        "next": [
+            "HandleVictory"
+        ]
     },
     "VictoryIndicator_1080": {
         "recognition": {
             "type": "TemplateMatch",
             "param": {
                 "roi": [
-                    450,
-                    48,
-                    1009,
-                    314
+                    500,
+                    20,
+                    1400,
+                    320
                 ],
-                "template": "victory_indicator_1080p.png",
-                "threshold": 0.6
+                "template": [
+                    "victory_indicator_1080p.png"
+                ],
+                "threshold": [
+                    0.75
+                ]
             }
         },
         "timeout": 1000,
@@ -922,37 +811,25 @@
                 "x": 1452,
                 "y": 12
             }
-        }
-    },
-    "VictoryIndicator_550": {
-        "recognition": {
-            "type": "TemplateMatch",
-            "param": {
-                "roi": [
-                    0,
-                    85,
-                    550,
-                    251
-                ],
-                "template": "victory_indicator_550p.png",
-                "threshold": 0.6
-            }
         },
-        "timeout": 1000,
-        "$__mpe_code": {
-            "position": {
-                "x": 2412,
-                "y": 12
-            }
-        }
+        "pre_delay": 0,
+        "rate_limit": 200,
+        "next": [
+            "HandleVictory_1080"
+        ]
     },
     "WaitBattleEnd": {
-        "action": {
-            "type": "Custom",
-            "param": {
-                "custom_action": "WaitForBattleEnd"
-            }
-        },
+        "next": [
+            "VictoryIndicator",
+            "DefeatIndicator"
+        ],
+        "timeout": 300000,
+        "rate_limit": 500,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "on_error": [
+            "CampaignStop"
+        ],
         "$__mpe_code": {
             "position": {
                 "x": 1932,
@@ -961,12 +838,17 @@
         }
     },
     "WaitBattleEnd_1080": {
-        "action": {
-            "type": "Custom",
-            "param": {
-                "custom_action": "WaitForBattleEnd"
-            }
-        },
+        "next": [
+            "VictoryIndicator_1080",
+            "DefeatIndicator_1080"
+        ],
+        "timeout": 300000,
+        "rate_limit": 500,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "on_error": [
+            "CampaignStop"
+        ],
         "$__mpe_code": {
             "position": {
                 "x": 1612,
@@ -974,18 +856,987 @@
             }
         }
     },
-    "WaitBattleEnd_550": {
+    "CampaignRecover": {
         "action": {
             "type": "Custom",
             "param": {
-                "custom_action": "WaitForBattleEnd"
+                "custom_action": "CampaignRecover"
             }
         },
+        "post_delay": 500,
         "$__mpe_code": {
             "position": {
-                "x": 3452,
-                "y": 1286
+                "x": 3932,
+                "y": 700
             }
-        }
+        },
+        "pre_delay": 0,
+        "rate_limit": 200
+    },
+    "OpenRecommendedRetry1": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    80,
+                    1080,
+                    260,
+                    200
+                ],
+                "template": [
+                    "clearance_formation_720p.png"
+                ],
+                "threshold": [
+                    0.85
+                ]
+            }
+        },
+        "action": {
+            "type": "Click"
+        },
+        "post_delay": 800,
+        "next": [
+            "RecommendedPanel"
+        ],
+        "on_error": [
+            "OpenRecommendedRetry2",
+            "RecommendedPanel"
+        ],
+        "$__mpe_code": {
+            "position": {
+                "x": 652,
+                "y": 2362
+            }
+        },
+        "pre_delay": 0,
+        "rate_limit": 200,
+        "timeout": 5000
+    },
+    "OpenRecommendedRetry2": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    80,
+                    1080,
+                    260,
+                    200
+                ],
+                "template": [
+                    "clearance_formation_720p.png"
+                ],
+                "threshold": [
+                    0.85
+                ]
+            }
+        },
+        "action": {
+            "type": "Click"
+        },
+        "post_delay": 800,
+        "next": [
+            "RecommendedPanel"
+        ],
+        "on_error": [
+            "RecommendedPanel"
+        ],
+        "$__mpe_code": {
+            "position": {
+                "x": 652,
+                "y": 2582
+            }
+        },
+        "pre_delay": 0,
+        "rate_limit": 200,
+        "timeout": 5000
+    },
+    "UseFormationRetry1": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    200,
+                    960,
+                    380,
+                    180
+                ],
+                "template": [
+                    "recommended_apply_720p.png"
+                ],
+                "threshold": [
+                    0.85
+                ]
+            }
+        },
+        "action": {
+            "type": "Click"
+        },
+        "post_delay": 500,
+        "next": [
+            "StartBattle"
+        ],
+        "$__mpe_code": {
+            "position": {
+                "x": 1292,
+                "y": 2362
+            }
+        },
+        "pre_delay": 0,
+        "rate_limit": 200,
+        "timeout": 5000,
+        "on_error": [
+            "UseFormationRetry2",
+            "StartBattle"
+        ]
+    },
+    "UseFormationRetry2": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    200,
+                    960,
+                    380,
+                    180
+                ],
+                "template": [
+                    "recommended_apply_720p.png"
+                ],
+                "threshold": [
+                    0.85
+                ]
+            }
+        },
+        "action": {
+            "type": "Click"
+        },
+        "post_delay": 500,
+        "next": [
+            "StartBattle"
+        ],
+        "$__mpe_code": {
+            "position": {
+                "x": 1292,
+                "y": 2582
+            }
+        },
+        "pre_delay": 0,
+        "rate_limit": 200,
+        "timeout": 5000,
+        "on_error": [
+            "StartBattle"
+        ]
+    },
+    "BattleRetryRetry1": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    300,
+                    1130,
+                    420,
+                    150
+                ],
+                "template": [
+                    "retry_button_720p.png"
+                ],
+                "threshold": [
+                    0.85
+                ]
+            }
+        },
+        "action": {
+            "type": "Click"
+        },
+        "post_delay": 500,
+        "next": [
+            "OpenRecommended",
+            "CampaignStageFallback"
+        ],
+        "on_error": [
+            "BattleRetryRetry2",
+            "OpenRecommended",
+            "CampaignStageFallback"
+        ],
+        "$__mpe_code": {
+            "position": {
+                "x": 96,
+                "y": 1824
+            }
+        },
+        "pre_delay": 0,
+        "rate_limit": 200,
+        "timeout": 5000
+    },
+    "BattleRetryRetry2": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    300,
+                    1130,
+                    420,
+                    150
+                ],
+                "template": [
+                    "retry_button_720p.png"
+                ],
+                "threshold": [
+                    0.85
+                ]
+            }
+        },
+        "action": {
+            "type": "Click"
+        },
+        "post_delay": 500,
+        "next": [
+            "OpenRecommended",
+            "CampaignStageFallback"
+        ],
+        "on_error": [
+            "OpenRecommended",
+            "CampaignStageFallback"
+        ],
+        "$__mpe_code": {
+            "position": {
+                "x": 96,
+                "y": 1824
+            }
+        },
+        "pre_delay": 0,
+        "rate_limit": 200,
+        "timeout": 5000
+    },
+    "OpenRecommended_1080Retry1": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    500,
+                    940,
+                    220,
+                    120
+                ],
+                "template": [
+                    "clearance_formation_1080p.png"
+                ],
+                "threshold": [
+                    0.85
+                ]
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {}
+        },
+        "post_delay": 500,
+        "next": [
+            "RecommendedPanel_1080"
+        ],
+        "on_error": [
+            "OpenRecommended_1080Retry2",
+            "RecommendedPanel_1080"
+        ],
+        "$__mpe_code": {
+            "position": {
+                "x": 332,
+                "y": 1230
+            }
+        },
+        "pre_delay": 0,
+        "rate_limit": 200,
+        "timeout": 5000,
+        "repeat": 1,
+        "target": [
+            588,
+            1000
+        ]
+    },
+    "OpenRecommended_1080Retry2": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    500,
+                    940,
+                    220,
+                    120
+                ],
+                "template": [
+                    "clearance_formation_1080p.png"
+                ],
+                "threshold": [
+                    0.85
+                ]
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {}
+        },
+        "post_delay": 500,
+        "next": [
+            "RecommendedPanel_1080"
+        ],
+        "on_error": [
+            "RecommendedPanel_1080"
+        ],
+        "$__mpe_code": {
+            "position": {
+                "x": 332,
+                "y": 1230
+            }
+        },
+        "pre_delay": 0,
+        "rate_limit": 200,
+        "timeout": 5000,
+        "repeat": 1,
+        "target": [
+            588,
+            1000
+        ]
+    },
+    "RecommendedPanel_1080": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    820,
+                    830,
+                    420,
+                    120
+                ],
+                "template": [
+                    "recommended_apply_1080p.png"
+                ],
+                "threshold": [
+                    0.85
+                ]
+            }
+        },
+        "action": {
+            "type": "DoNothing",
+            "param": {}
+        },
+        "next": [
+            "TryFormation_1080"
+        ],
+        "on_error": [
+            "CampaignRecover"
+        ],
+        "$__mpe_code": {
+            "position": {
+                "x": 652,
+                "y": 1620
+            }
+        },
+        "pre_delay": 0,
+        "post_delay": 200,
+        "rate_limit": 200,
+        "timeout": 5000,
+        "repeat": 1
+    },
+    "UseFormation_1080Retry1": {
+        "action": {
+            "type": "Click",
+            "param": {}
+        },
+        "post_delay": 500,
+        "next": [
+            "StartBattle_1080"
+        ],
+        "$__mpe_code": {
+            "position": {
+                "x": 972,
+                "y": 1237
+            }
+        },
+        "pre_delay": 0,
+        "rate_limit": 200,
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    820,
+                    830,
+                    420,
+                    120
+                ],
+                "template": [
+                    "recommended_apply_1080p.png"
+                ],
+                "threshold": [
+                    0.85
+                ]
+            }
+        },
+        "timeout": 5000,
+        "repeat": 1,
+        "on_error": [
+            "UseFormation_1080Retry2",
+            "StartBattle_1080"
+        ],
+        "target": [
+            1019,
+            890
+        ]
+    },
+    "UseFormation_1080Retry2": {
+        "action": {
+            "type": "Click",
+            "param": {}
+        },
+        "post_delay": 500,
+        "next": [
+            "StartBattle_1080"
+        ],
+        "$__mpe_code": {
+            "position": {
+                "x": 972,
+                "y": 1237
+            }
+        },
+        "pre_delay": 0,
+        "rate_limit": 200,
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    820,
+                    830,
+                    420,
+                    120
+                ],
+                "template": [
+                    "recommended_apply_1080p.png"
+                ],
+                "threshold": [
+                    0.85
+                ]
+            }
+        },
+        "timeout": 5000,
+        "repeat": 1,
+        "on_error": [
+            "StartBattle_1080"
+        ],
+        "target": [
+            1019,
+            890
+        ]
+    },
+    "BattleRetry_1080Retry1": {
+        "action": {
+            "type": "Click",
+            "param": {}
+        },
+        "post_delay": 500,
+        "next": [
+            "OpenRecommended_1080",
+            "CampaignStageFallback_1080"
+        ],
+        "on_error": [
+            "BattleRetry_1080Retry2",
+            "OpenRecommended_1080",
+            "CampaignStageFallback_1080"
+        ],
+        "pre_delay": 0,
+        "rate_limit": 200,
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    1000,
+                    940,
+                    420,
+                    140
+                ],
+                "template": [
+                    "retry_button_1080p.png"
+                ],
+                "threshold": [
+                    0.85
+                ]
+            }
+        },
+        "timeout": 5000,
+        "repeat": 1,
+        "target": [
+            1193,
+            1037
+        ]
+    },
+    "BattleRetry_1080Retry2": {
+        "action": {
+            "type": "Click",
+            "param": {}
+        },
+        "post_delay": 500,
+        "next": [
+            "OpenRecommended_1080",
+            "CampaignStageFallback_1080"
+        ],
+        "on_error": [
+            "OpenRecommended_1080",
+            "CampaignStageFallback_1080"
+        ],
+        "pre_delay": 0,
+        "rate_limit": 200,
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    1000,
+                    940,
+                    420,
+                    140
+                ],
+                "template": [
+                    "retry_button_1080p.png"
+                ],
+                "threshold": [
+                    0.85
+                ]
+            }
+        },
+        "timeout": 5000,
+        "repeat": 1,
+        "target": [
+            1193,
+            1037
+        ]
+    },
+    "CampaignOpenPlayMenu": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    200,
+                    1140,
+                    180,
+                    140
+                ],
+                "template": [
+                    "play_menu_720p.png"
+                ],
+                "threshold": 0.8
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target_offset": [
+                    13,
+                    -47,
+                    0,
+                    0
+                ]
+            }
+        },
+        "post_delay": 1200,
+        "next": [
+            "CampaignOpenAfkStage"
+        ],
+        "on_error": [
+            "CampaignStop"
+        ]
+    },
+    "CampaignOpenAfkStage": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    20,
+                    340,
+                    240,
+                    220
+                ],
+                "template": [
+                    "afk_stage_card_720p.png"
+                ],
+                "threshold": 0.8
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target_offset": [
+                    -7,
+                    -106,
+                    0,
+                    0
+                ]
+            }
+        },
+        "post_delay": 1500,
+        "next": [
+            "CampaignStagePage"
+        ],
+        "on_error": [
+            "CampaignStop"
+        ]
+    },
+    "CampaignStagePage": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    560,
+                    1140,
+                    160,
+                    140
+                ],
+                "template": [
+                    "continuous_agent_720p.png"
+                ],
+                "threshold": [
+                    0.8
+                ]
+            }
+        },
+        "action": {
+            "type": "DoNothing"
+        },
+        "next": [
+            "CampaignEnterStageNormal"
+        ],
+        "on_error": [
+            "CampaignRecover"
+        ],
+        "pre_delay": 0,
+        "rate_limit": 200,
+        "timeout": 5000
+    },
+    "CampaignStageFallback": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    560,
+                    1140,
+                    160,
+                    140
+                ],
+                "template": [
+                    "continuous_agent_720p.png"
+                ],
+                "threshold": 0.8
+            }
+        },
+        "action": {
+            "type": "DoNothing"
+        },
+        "next": [
+            "CampaignEnterStageNormal"
+        ],
+        "on_error": [
+            "CampaignRecover"
+        ],
+        "pre_delay": 0,
+        "post_delay": 800,
+        "rate_limit": 200,
+        "timeout": 5000
+    },
+    "CampaignEnterStagePhantom": {
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [
+                    175,
+                    1075
+                ]
+            }
+        },
+        "post_delay": 500,
+        "next": [
+            "OpenRecommended"
+        ],
+        "on_error": [
+            "CampaignRecover"
+        ],
+        "pre_delay": 300,
+        "rate_limit": 200
+    },
+    "CampaignEnterStageNormal": {
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [
+                    540,
+                    1075
+                ]
+            }
+        },
+        "post_delay": 500,
+        "next": [
+            "OpenRecommended"
+        ],
+        "on_error": [
+            "CampaignRecover"
+        ],
+        "pre_delay": 300,
+        "rate_limit": 200
+    },
+    "CampaignVictoryContinue": {
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [
+                    483,
+                    1209
+                ]
+            }
+        },
+        "post_delay": 500,
+        "next": [
+            "OpenRecommended",
+            "CampaignStageFallback"
+        ],
+        "on_error": [
+            "CampaignRecover"
+        ],
+        "pre_delay": 2000,
+        "rate_limit": 200
+    },
+    "CampaignOpenPlayMenu_1080": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    810,
+                    1010,
+                    220,
+                    70
+                ],
+                "template": [
+                    "play_menu_1080p.png"
+                ],
+                "threshold": 0.8
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target_offset": [
+                    0,
+                    -22,
+                    0,
+                    0
+                ]
+            }
+        },
+        "post_delay": 1200,
+        "next": [
+            "CampaignOpenAfkStage_1080"
+        ],
+        "on_error": [
+            "CampaignStop"
+        ]
+    },
+    "CampaignOpenAfkStage_1080": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    680,
+                    530,
+                    220,
+                    90
+                ],
+                "template": [
+                    "afk_stage_card_1080p.png"
+                ],
+                "threshold": 0.8
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target_offset": [
+                    0,
+                    -55,
+                    0,
+                    0
+                ]
+            }
+        },
+        "post_delay": 1500,
+        "next": [
+            "CampaignStagePage_1080"
+        ],
+        "on_error": [
+            "CampaignStop"
+        ]
+    },
+    "CampaignStagePage_1080": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    1340,
+                    950,
+                    240,
+                    130
+                ],
+                "template": [
+                    "continuous_agent_1080p.png"
+                ],
+                "threshold": [
+                    0.8
+                ]
+            }
+        },
+        "action": {
+            "type": "DoNothing"
+        },
+        "next": [
+            "CampaignEnterStageNormal_1080"
+        ],
+        "on_error": [
+            "CampaignRecover"
+        ],
+        "pre_delay": 0,
+        "rate_limit": 200,
+        "timeout": 5000
+    },
+    "CampaignStageFallback_1080": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    1340,
+                    950,
+                    240,
+                    130
+                ],
+                "template": [
+                    "continuous_agent_1080p.png"
+                ],
+                "threshold": 0.8
+            }
+        },
+        "action": {
+            "type": "DoNothing"
+        },
+        "next": [
+            "CampaignEnterStageNormal_1080"
+        ],
+        "on_error": [
+            "CampaignRecover"
+        ],
+        "pre_delay": 0,
+        "post_delay": 800,
+        "rate_limit": 200,
+        "timeout": 5000
+    },
+    "CampaignEnterStagePhantom_1080": {
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [
+                    685,
+                    912
+                ]
+            }
+        },
+        "post_delay": 500,
+        "next": [
+            "OpenRecommended_1080"
+        ],
+        "on_error": [
+            "CampaignRecover"
+        ],
+        "pre_delay": 300,
+        "rate_limit": 200
+    },
+    "CampaignEnterStageNormal_1080": {
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [
+                    1221,
+                    912
+                ]
+            }
+        },
+        "post_delay": 500,
+        "next": [
+            "OpenRecommended_1080"
+        ],
+        "on_error": [
+            "CampaignRecover"
+        ],
+        "pre_delay": 300,
+        "rate_limit": 200
+    },
+    "CampaignVictoryContinue_1080": {
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [
+                    1195,
+                    1023
+                ]
+            }
+        },
+        "post_delay": 500,
+        "next": [
+            "OpenRecommended_1080",
+            "CampaignStageFallback_1080"
+        ],
+        "on_error": [
+            "CampaignRecover"
+        ],
+        "pre_delay": 2000,
+        "rate_limit": 200
+    },
+    "CampaignStageProbe": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    560,
+                    1140,
+                    160,
+                    140
+                ],
+                "template": [
+                    "continuous_agent_720p.png"
+                ],
+                "threshold": 0.8
+            }
+        },
+        "action": {
+            "type": "DoNothing"
+        },
+        "timeout": 3000,
+        "next": [
+            "CampaignEnterStageNormal"
+        ]
+    },
+    "CampaignStageProbe_1080": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    1340,
+                    950,
+                    240,
+                    130
+                ],
+                "template": [
+                    "continuous_agent_1080p.png"
+                ],
+                "threshold": 0.8
+            }
+        },
+        "action": {
+            "type": "DoNothing"
+        },
+        "timeout": 3000,
+        "next": [
+            "CampaignEnterStageNormal_1080"
+        ]
     }
 }

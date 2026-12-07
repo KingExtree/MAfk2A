@@ -4,20 +4,22 @@
     "description": "剑与远征：启程",
     "contact": "",
     "license": "MIT",
-    "welcome": "欢迎使用 MAFK2A！",
+    "welcome": "**2.0 已更新** —— 由于 MFA 目前的一些问题，请**重新下载群里发的完整包**，不要从管理器里更新。\n\n1. 任务流程重构，大部分节点改为图像识别，大幅增加了速度和稳定性\n2. 现在从主界面和推图界面都可以开始任务了\n3. 分辨率自动调整，只分横竖屏\n4. 控制方式大更新，游戏窗口不再乱飞，真正的后台可用\n5. 启动管理器后可能不会自动连接游戏，点一下「开始任务」左侧的刷新按钮即可",
     "github": "https://github.com/KingExtree/MAfk2A",
-    "version": "1.0.8",
+    "version": "2.0.0",
     "controller": [
         {
-            "name": "桌面端",
+            "name": "桌面端-后台",
+            "label": "桌面端（后台运行，仍会短暂激活窗口）",
             "type": "Win32",
             "win32": {
-                "class_regex": ".*",
+                "class_regex": "UnityWndClass",
                 "window_regex": "剑与远征：启程",
-                "screencap": "PrintWindow",
-                "mouse": "SendMessageWithWindowPos",
-                "keyboard": "PostMessageWithWindowPos"
-            }
+                "screencap": "Background",
+                "mouse": "AnchoredTouch",
+                "keyboard": "PostMessage"
+            },
+            "permission_required": true
         }
     ],
     "resource": [
@@ -53,32 +55,21 @@
     "option": {
         "分辨率": {
             "type": "select",
-            "label": "分辨率",
-            "description": "选择游戏分辨率",
-            "default_case": "720x1280",
+            "label": "屏幕方向",
+            "description": "竖屏（任意尺寸，截图会归一到 720×1280）或横屏（1920×1080）",
+            "default_case": "portrait",
             "cases": [
                 {
-                    "name": "720x1280",
-                    "label": "竖屏720 × 1280"
+                    "name": "portrait",
+                    "label": "竖屏"
                 },
                 {
-                    "name": "550x978",
-                    "label": "竖屏550 × 978",
+                    "name": "landscape",
+                    "label": "横屏",
                     "pipeline_override": {
                         "AutoCampaign": {
                             "attach": {
-                                "resolution": "550x978"
-                            }
-                        }
-                    }
-                },
-                {
-                    "name": "1920x1080",
-                    "label": "横屏1920 × 1080",
-                    "pipeline_override": {
-                        "AutoCampaign": {
-                            "attach": {
-                                "resolution": "1920x1080"
+                                "resolution": "landscape"
                             }
                         }
                     }

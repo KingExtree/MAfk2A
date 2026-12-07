@@ -1,5 +1,6 @@
 from pathlib import Path
 
+import json
 import shutil
 import sys
 
@@ -132,6 +133,10 @@ def install_resource():
         interface["agent"]["child_exec"] = "python"
         print("Bundled Python not found, using system python")
 
+    # 源码目录里 interface.json 在 assets/ 下、agent 在仓库根目录，所以要写 "../agent/main.py"；
+    # 发布包里 interface.json 与 agent/ 同级，这里改回 "agent/main.py"。
+    interface["agent"]["child_args"] = ["agent/main.py"]
+
     with open(install_path / "interface.json", "w", encoding="utf-8") as f:
         jsonc.dump(interface, f, ensure_ascii=False, indent=4)
 
@@ -155,9 +160,100 @@ def install_agent():
     )
 
 
+def _strip_mpe_keys(value):
+    """递归去掉 MaaPipelineEditor 的编辑器元数据（$__mpe_* 键）。"""
+    if isinstance(value, dict):
+        return {
+            key: _strip_mpe_keys(item)
+            for key, item in value.items()
+            if not key.startswith("$__mpe")
+        }
+    if isinstance(value, list):
+        return [_strip_mpe_keys(item) for item in value]
+    return value
+
+
+def strip_mpe_metadata():
+    """发布包里不需要编辑器元数据（里面有开发机的绝对路径），打包时剥掉。"""
+    pipeline_dir = install_path / "resource" / "pipeline"
+    if not pipeline_dir.exists():
+        return
+    for json_file in sorted(pipeline_dir.glob("*.json")):
+        with open(json_file, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        with open(json_file, "w", encoding="utf-8") as f:
+            json.dump(_strip_mpe_keys(data), f, ensure_ascii=False, indent=4)
+            f.write("\n")
+        print(f"  Stripped MPE metadata: {json_file.name}")
+
+
+# MFA 侧的 Win32 控制器常量（MaaControllerTypes.Win32 / MaaWin32InputMethod）。
+# AnchoredTouch 是 MaaFramework 5.16 才加的枚举值，随包的 MaaFramework.Binding 5.10.0
+# 不认识这个名字，只能写整数。
+MAA_CONTROLLER_WIN32 = 1
+MAA_WIN32_INPUT_ANCHORED_TOUCH = 1024
+MAA_WIN32_INPUT_POST_MESSAGE = 4
+
+
+def install_default_instance():
+    """预置 MFA 实例配置，让解压后的第一次启动就用上锚定触控（AnchoredTouch）。
+
+    MFA 里 interface.json 的 ``win32.mouse`` 只是缺省值，真正生效的是
+    ``config/instances/default.json``：启动时 ``HandleInputSettings`` 会把 interface
+    的值写进实例，但随包的 MaaFramework.Binding 5.10.0 的 ``Win32InputMethod``
+    还没有 AnchoredTouch，``Enum.TryParse`` 失败后会被静默跳过，用户于是继续沿用
+    旧控制方式。这里直接预置整数 1024（``Enum.ToObject`` 不校验成员，能原样传到
+    原生层），与 ``tools/set_win32_input.py`` 写的是同一个值。
+
+    注意：只有「下载完整发布包」的用户会拿到这份文件；从 MFA 内部更新（只替换
+    resource/）不会覆盖 config/，那类用户仍需运行一次 set_win32_input.py。
+    """
+    if os_name == "android":
+        return
+
+    with open(working_dir / "assets" / "interface.json", "r", encoding="utf-8") as f:
+        interface = jsonc.load(f)
+
+    controller = next(
+        (item for item in interface.get("controller", []) if item.get("type") == "Win32"),
+        {},
+    )
+    win32 = controller.get("win32", {})
+    instance = {
+        "CurrentController": MAA_CONTROLLER_WIN32,
+        "CurrentControllerName": controller.get("name", "桌面端-后台"),
+        "DesktopWindowClassName": win32.get("class_regex", "UnityWndClass"),
+        "DesktopWindowName": win32.get("window_regex", "剑与远征：启程"),
+        "Win32ControlMouseType": MAA_WIN32_INPUT_ANCHORED_TOUCH,
+        "Win32ControlKeyboardType": MAA_WIN32_INPUT_POST_MESSAGE,
+        "Win32ControlScreenCapType": "PrintWindow",
+        "InstanceName": "配置 1",
+        # MFA 启动时窗口枚举是异步的（约 0.7 s），而 StartTask 在
+        # AutoDetectOnConnectionFailed=true（默认）时会跳过"是否已选设备"的检查，
+        # 于是刚打开就点开始会用 hwnd=0 去建控制器，
+        # 报 "Value cannot be zero. (Parameter 'info.Handle')"。
+        # 关掉它：设备列表还没出来时开始会被明确拒绝（"未选择连接目标"），
+        # 枚举完成后 MFA 会按上面的类名/标题自动选中窗口，再点开始即可。
+        "AutoDetectOnConnectionFailed": False,
+    }
+
+    target = install_path / "config" / "instances" / "default.json"
+    if target.exists():
+        print(f"  Keep existing instance config: {target}")
+        return
+
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with open(target, "w", encoding="utf-8") as f:
+        json.dump(instance, f, ensure_ascii=False, indent=4)
+        f.write("\n")
+    print(f"  Preset instance config (AnchoredTouch=1024): {target}")
+
+
 if __name__ == "__main__":
     install_deps()
     install_resource()
+    install_default_instance()
+    strip_mpe_metadata()
     install_chores()
     install_agent()
 
