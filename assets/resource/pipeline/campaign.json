@@ -468,10 +468,10 @@
             "type": "TemplateMatch",
             "param": {
                 "roi": [
-                    200,
-                    960,
-                    380,
-                    180
+                    250,
+                    1040,
+                    370,
+                    160
                 ],
                 "template": [
                     "recommended_apply_720p.png"
@@ -682,10 +682,10 @@
             "type": "TemplateMatch",
             "param": {
                 "roi": [
-                    200,
-                    960,
-                    380,
-                    180
+                    250,
+                    1040,
+                    370,
+                    160
                 ],
                 "template": [
                     "recommended_apply_720p.png"
@@ -737,10 +737,10 @@
             "type": "TemplateMatch",
             "param": {
                 "roi": [
-                    820,
-                    830,
-                    420,
-                    120
+                    780,
+                    840,
+                    520,
+                    240
                 ],
                 "template": [
                     "recommended_apply_1080p.png"
@@ -956,10 +956,10 @@
             "type": "TemplateMatch",
             "param": {
                 "roi": [
-                    200,
-                    960,
-                    380,
-                    180
+                    250,
+                    1040,
+                    370,
+                    160
                 ],
                 "template": [
                     "recommended_apply_720p.png"
@@ -995,10 +995,10 @@
             "type": "TemplateMatch",
             "param": {
                 "roi": [
-                    200,
-                    960,
-                    380,
-                    180
+                    250,
+                    1040,
+                    370,
+                    160
                 ],
                 "template": [
                     "recommended_apply_720p.png"
@@ -1195,10 +1195,10 @@
             "type": "TemplateMatch",
             "param": {
                 "roi": [
-                    820,
-                    830,
-                    420,
-                    120
+                    780,
+                    840,
+                    520,
+                    240
                 ],
                 "template": [
                     "recommended_apply_1080p.png"
@@ -1251,10 +1251,10 @@
             "type": "TemplateMatch",
             "param": {
                 "roi": [
-                    820,
-                    830,
-                    420,
-                    120
+                    780,
+                    840,
+                    520,
+                    240
                 ],
                 "template": [
                     "recommended_apply_1080p.png"
@@ -1292,10 +1292,10 @@
             "type": "TemplateMatch",
             "param": {
                 "roi": [
-                    820,
-                    830,
-                    420,
-                    120
+                    780,
+                    840,
+                    520,
+                    240
                 ],
                 "template": [
                     "recommended_apply_1080p.png"
